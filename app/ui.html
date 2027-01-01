@@ -92,8 +92,17 @@ h2{font-size:15px;font-weight:600;margin:0}
 .move .sub.bad{color:var(--bad);white-space:normal}
 
 #qr{flex:1;min-height:0;display:grid;place-items:center} #qr svg{background:#fff;border-radius:16px;height:100%;max-height:210px;max-width:100%;aspect-ratio:1;stroke:none;fill:#0b0c0e}
-#url{user-select:text;font-size:12.5px;text-align:center;overflow-wrap:anywhere;margin:10px 0 8px}
-#link .pill{align-self:stretch;margin-top:auto}
+#qr button{height:100%;min-height:0;display:grid;place-items:center;cursor:zoom-in}
+#link{gap:10px} #link .head{margin:0} #link .pill{align-self:stretch} #linkHint{font-size:13px;text-align:center}
+#phones{display:grid;max-height:60px;overflow-y:auto;scrollbar-width:none;flex:none} .phoneRow{display:flex;align-items:center;gap:8px;font-size:13px} .phoneRow .cut{flex:1}
+#phone{width:min(760px,calc(100vw - 32px));height:min(640px,calc(100vh - 32px));max-height:none;padding:22px;overflow:hidden} #phone[open]{display:flex;flex-direction:column}
+#phone .top{display:flex;align-items:center;gap:10px} #phone h3{flex:1;min-width:0;margin:0} #phone .round{width:38px;height:38px;border-radius:50%;background:var(--raise);display:grid;place-items:center;flex:none} #phone .round svg{width:18px;height:18px}
+#phoneTools{display:flex;gap:8px;margin:14px 0 8px;align-items:center} #phoneTools input{flex:1} #phoneList{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.prow{display:flex;align-items:center;border-radius:14px} .prow:hover{background:var(--raise)} .prow .check1{width:44px;height:46px;display:grid;place-items:center;flex:none} .check1 i{width:20px;height:20px;border-radius:50%;border:1.75px solid var(--soft);display:grid;place-items:center} .check1 svg{width:12px;height:12px;stroke-width:3;opacity:0}
+.check1[aria-checked=true] i{background:var(--ink);border-color:var(--ink);color:var(--tile)} .check1[aria-checked=true] svg{opacity:1}
+.prow .body{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;min-height:46px;padding-right:14px} .prow .body>svg{width:18px;height:18px;flex:none;color:var(--soft)} .prow .cut{flex:1} .prow .soft{font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#phoneNone{margin:auto;max-width:400px;text-align:center} #phoneNone b{display:block;font-size:17px;margin-bottom:6px} #phone .foot{display:flex;align-items:center;gap:10px;padding-top:14px} #phone .foot span{flex:1;font-weight:600}
+#big{width:min(560px,calc(100vw - 32px),calc(100vh - 32px));padding:20px;text-align:center} #big svg{width:100%;background:#fff;border-radius:18px;stroke:none;fill:#0b0c0e;margin-bottom:12px} #bigUrl{user-select:text;overflow-wrap:anywhere}
 .switch{width:42px;height:25px;border-radius:99px;background:var(--fill);position:relative;flex:none;box-shadow:inset 0 0 0 1.5px var(--soft)}
 .switch::after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:var(--soft);top:5px;left:5px;transition:transform .15s}
 .switch[aria-checked=true]{background:var(--ink);box-shadow:none} .switch[aria-checked=true]::after{background:var(--tile);transform:translateX(17px)}
@@ -131,7 +140,7 @@ input::placeholder{color:var(--soft);opacity:1}
 .pic .device{width:184px;min-height:118px;padding:13px 14px;display:flex;flex-direction:column} .pic .stack{display:grid;gap:12px} .pic .line{align-items:center} .pic .move{width:500px} .pic .f2{display:flex;gap:9px;align-items:center;font-size:13px;padding:3px 0} .pic .f2 svg,.pic .item svg{width:15px;height:15px}
 .pic .ways{width:360px;display:grid;gap:10px} .pic .ways .way{padding:11px 14px!important} .pic .box{width:17px;height:17px;border-radius:4px;border:1.5px solid var(--soft);flex:none}
 .pc{width:150px;text-align:center;font-weight:600;font-size:13px} .pc svg{width:100%;height:96px;stroke-width:1.1} .wire{width:128px;text-align:center;font-size:12.5px;color:var(--soft);margin-top:-30px} .wire i{display:block;height:4px;border-radius:9px;background:var(--focus);margin:7px 0}
-.pic .mrow{width:286px} .pic .phone{width:112px;height:214px;border:5px solid var(--soft);border-radius:22px;background:var(--tile);padding:20px 10px;font-size:12px;display:flex;flex-direction:column;gap:9px} .pic .phone .pill{font-size:12px;padding:7px 0;text-align:center}
+.pic .mrow{width:286px} .pic .phone{width:112px;height:214px;border:5px solid var(--soft);border-radius:22px;background:var(--tile);padding:20px 10px;font-size:12px;display:flex;flex-direction:column;gap:7px} .pic .phone .pill{font-size:12px;padding:7px 0;text-align:center}
 .pic .qr{width:136px;height:136px;background:#fff;border-radius:12px;padding:10px;stroke:none;fill:#0b0c0e}
 .pic .icon{width:44px;height:44px;background:var(--raise);color:var(--ink)} .pic .icon svg{width:21px;height:21px}
 @media(max-width:700px){.guideBody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px}#topics{flex-direction:row}.pic{zoom:.72;height:330px}}
@@ -186,7 +195,7 @@ label.check{display:flex;gap:10px;align-items:center;margin-bottom:20px} .check 
       <span class="tools"><button class="icon" id="shrink" aria-label="Mini mode" title="Mini mode: a small window in the corner"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><rect x="12.5" y="7.5" width="6" height="4.5" rx="1" fill="currentColor"/></svg></button><button class="icon" id="info" aria-label="How to use Ferry" title="How to use Ferry"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg></button><button class="icon" id="theme" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></span></div>
     <div class="scroll" id="deviceList"></div>
     <div class="blank" id="noDevices"><b>Looking for devices</b><p class="soft">Open Ferry on another PC on this network, or join the two with a network or Thunderbolt cable.</p></div>
-    <form id="connect"><input type="text" id="addr" aria-label="Address of a PC that isn't listed" placeholder="Not listed? Type its address, like 192.168.1.20" autocomplete="off" spellcheck="false"><button class="pill" id="connectGo">Connect</button></form>
+    <form id="connect"><input type="text" id="addr" aria-label="Address of a PC that isn't listed" placeholder="PC not listed? Type its address, like 192.168.1.20" autocomplete="off" spellcheck="false"><button class="pill" id="connectGo">Connect</button></form>
     <div id="saved"></div>
   </section>
 
@@ -197,16 +206,18 @@ label.check{display:flex;gap:10px;align-items:center;margin-bottom:20px} .check 
   </section>
 
   <section class="tile" id="link">
-    <div class="head"><h2 id="linkName">Browser link</h2><button class="switch" role="switch" aria-checked="false" aria-labelledby="linkName" id="share"></button></div>
-    <p class="soft" id="linkOff">For a phone or PC without Ferry. Anyone on this network with the link can download the files you've added and send files to you.</p>
-    <div id="qr" hidden></div><p id="url" hidden></p>
+    <div class="head"><h2 id="linkName">Phone link</h2><button class="switch" role="switch" aria-checked="false" aria-labelledby="linkName" id="share"></button></div>
+    <p class="soft" id="linkOff"></p>
+    <div id="qr" hidden><button aria-label="Show a bigger code" title="Show a bigger code"></button></div>
+    <p class="soft" id="linkHint" hidden>Scan with your phone’s camera. Using a USB cable? Just plug the phone in.</p>
+    <div id="phones" hidden></div>
     <button class="pill" id="copy" hidden>Copy link</button>
   </section>
 
   <section class="tile" id="ways">
-    <div class="head"><h2>Available now</h2><button class="text" id="test">Test speeds</button></div>
+    <div class="head"><h2>Connections</h2><button class="text" id="test">Test speeds</button></div>
     <div class="scroll" id="wayList"></div>
-    <button class="text" id="auto" hidden>Go back to fastest first</button>
+    <button class="text" id="auto" hidden>Use the fastest again</button>
     <p class="soft" id="noWays">No connection found. Join a network, or plug in a network or Thunderbolt cable.</p>
   </section>
 
@@ -227,12 +238,19 @@ label.check{display:flex;gap:10px;align-items:center;margin-bottom:20px} .check 
 <dialog id="ask" aria-labelledby="askTitle">
   <h3 id="askTitle"></h3><p class="soft" id="askSub"></p>
   <div class="code"><b id="askCode"></b><span class="soft">The same code shows on the sender's device card. If it doesn't match, decline.</span></div>
-  <label class="check"><input type="checkbox" id="askTrust">Always accept from this device</label>
+  <label class="check"><input type="checkbox" id="askTrust">Always accept files from this device</label>
   <div class="row"><button class="pill" id="no">Decline</button><button class="pill solid" id="yes">Accept</button></div>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="guideHead"><h3 id="guideTitle">How to use Ferry</h3><button class="pill" id="guideClose">Close</button></div>
   <div class="guideBody"><nav id="topics" aria-label="Topics"></nav><div id="topic" tabindex="0" aria-live="polite"></div></div>
+</dialog>
+<dialog id="big" aria-label="Code for the phone link"><div id="bigQr"></div><p class="soft">Scan with the phone’s camera. <span id="bigUrl"></span></p><div class="row" style="margin-top:14px"><button class="pill" id="bigClose">Close</button></div></dialog>
+<dialog id="phone" aria-labelledby="phoneTitle">
+  <div class="top"><button class="round" id="phoneBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="phoneTitle" class="cut"></h3><button class="pill" id="phoneClose">Close</button></div>
+  <div id="phoneTools"><input type="text" id="phoneFind" placeholder="Search this folder" aria-label="Search this folder" autocomplete="off" spellcheck="false"><button class="pill" id="phoneSort"></button></div>
+  <div id="phoneList"></div><div id="phoneNone" role="status"><b></b><p class="soft"></p></div>
+  <div class="foot"><span id="phoneCount"></span><button class="pill" id="phoneRefresh">Refresh</button><button class="pill" id="phoneClear">Clear selection</button><button class="pill solid" id="phoneCopy"></button></div>
 </dialog>
 <dialog id="race" aria-labelledby="raceTitle">
   <h3 id="raceTitle"></h3><p class="soft" id="raceSub"></p>
@@ -274,7 +292,7 @@ function render(){
   // Send
   const bytes=S.staged.reduce((a,s)=>a+s.size,0),count=S.staged.reduce((a,s)=>a+s.count,0);
   if(count){const[n,u]=parts(bytes);$("sendTitle").replaceChildren(n,el("small","",u))}else $("sendTitle").textContent="Drop files here";
-  $("sendSub").textContent=count?`${plural(count,"file")} ready to send`:"Or drop them straight onto a device to send right away.";
+  $("sendSub").textContent=count?`${plural(count,"file")} ready to send`:"Or drop files on a device to send them right away.";
   $("clear").hidden=!count;
   sync($("staged"),S.staged,s=>{const r=el("div","staged");r.append(icon(s.isFolder?"folder":"file"),el("span","cut",s.name),el("span","soft"),iconButton("x","Remove "+s.name,()=>post("unstage",{id:s.id})));return r},
     (r,s)=>{r.children[2].textContent=s.isFolder?`${plural(s.count,"file")}, ${size(s.size)}`:size(s.size)});
@@ -288,48 +306,41 @@ function render(){
     const c=el("div","device"),b=el("button","pick"),t=el("span","tick"),k=el("button","trust");
     b.append(el("span","name cut"),el("span","soft cut"),el("span","soft cut"),el("span","foot soft"));t.append(icon("tick"));
     b.onclick=()=>{picked.has(d.id)?picked.delete(d.id):picked.add(d.id);render()};
-    k.onclick=()=>post("trust",{id:d.id,on:c.dataset.trusted!=="1"});
+    k.onclick=()=>c.dataset.off?(post("removeDevice",{id:d.id}),toast(d.phone?`${d.name} is removed. To connect it again, scan the code.`:`${d.name} is removed. If it is used again, it shows up here as new.`)):d.phone?showPhone(S.devices.find(x=>x.id===d.id)):post("trust",{id:d.id,on:c.dataset.trusted!=="1"});
     c.append(b,t,k);return c},
-  (c,d)=>{const b=c.firstChild,on=picked.has(d.id);c.className="device"+(on?" on":"")+(d.online?"":" off");c.dataset.trusted=d.trusted?"1":"";
+  (c,d)=>{const b=c.firstChild,on=picked.has(d.id);c.className="device"+(on?" on":"")+(d.online?"":" off");c.dataset.trusted=d.trusted?"1":"";c.dataset.off=d.online?"":"1";
     b.disabled=!d.online;b.ariaPressed=on;
     b.children[0].textContent=b.children[0].title=d.name;
     const[first,...rest]=d.routes,good=rest.filter(r=>r.works);
-    b.children[1].textContent=first?path(first):"Offline";
-    b.children[2].textContent=good.length?"Then "+good.map(r=>r.kind).join(", "):"";
-    b.title=d.routes.map(r=>`${path(r)} (${r.address})${r.works?"":", not responding"}`).join("\n");
+    b.children[1].textContent=first?path(first):d.phone==="app"?"Open the Ferry app on the phone":d.phone?"Open the Ferry page on the phone":"Offline";
+    b.children[2].textContent=d.waiting?`${plural(d.waiting,"item")} to download on the phone`:good.length?"Backup: "+good.map(r=>r.kind).join(", "):"";
+    b.title=d.phone?"":d.routes.map(r=>`${path(r)} (${r.address})${r.works?"":", not responding"}`).join("\n");
     b.children[3].textContent=d.code;b.children[3].title="Security code. It matches on both devices.";
-    const k=c.lastChild;k.textContent=d.trusted?"Trusted":"Trust";k.title=d.trusted?"Files are accepted without asking. Click to stop.":"Accept files from this device without asking";k.ariaPressed=d.trusted});
+    const k=c.lastChild;if(!d.online){k.textContent="Remove";k.title=`Take ${d.name} off this list`;k.removeAttribute("aria-pressed")}else if(d.phone){k.textContent="View files";k.title="View and copy files on "+d.name}else{k.textContent=d.trusted?"Trusted":"Trust";k.title=d.trusted?"Files are accepted without asking. Click to stop.":"Accept files from this device without asking";k.ariaPressed=d.trusted}});
 
   // Say so when a device becomes reachable a different way
   for(const d of S.devices){const now=d.routes[0]?.kind,before=lastPath.get(d.id);
     if(now&&before&&now!==before)toast(`${d.name} is now on ${now}`);if(now)lastPath.set(d.id,now)}
 
-  // Available now: fastest first; the top one that reaches a device is highlighted
+  // Connections: fastest first; the top one that reaches a device is highlighted
   const mine=S.ways.find(w=>w.devices&&w.kind===S.preferred)?.kind,best=mine||S.ways.find(w=>w.devices)?.kind;$("auto").hidden=!S.preferred;
   $("noWays").hidden=S.ways.length>0;$("wayList").hidden=!S.ways.length;
   sync($("wayList"),S.ways.map(w=>({...w,id:w.kind})),w=>{const r=el("div","way"),t=el("div","top");t.append(el("span","cut"),el("span"));const k=el("button","pill","Allow"),c=el("button","choose");k.onclick=()=>post("allowCable");c.onclick=()=>post("prefer",{kind:S.preferred===w.kind?"":w.kind});c.append(t,el("div","soft"));r.append(c,k);return r},
-    (r,w)=>{const[c,k]=r.children;k.hidden=!w.blocked;c.disabled=!w.devices;c.ariaPressed=w.kind===mine;c.title=!w.devices?"":w.kind===mine?"Your choice. Click to go back to fastest first.":"Use this connection first";r.className="way"+(w.kind===best?" best":"");c.firstChild.children[0].textContent=w.kind;c.firstChild.children[1].textContent=w.speed?rate(w.speed):"";c.firstChild.children[1].title=w.tested?"Measured by a speed test":"Estimate. Run a speed test to measure it.";
-      c.children[1].textContent=w.blocked?"Windows Firewall is blocking this cable. Allow it on both PCs.":w.devices?plural(w.devices,"device")+(w.kind===mine?", your choice":w.kind===best?", used first":", backup")+(w.tested?", tested":""):"Connected, no devices on it yet"});
+    (r,w)=>{const[c,k]=r.children;k.hidden=!w.blocked;c.disabled=!w.devices;c.ariaPressed=w.kind===mine;c.title=!w.devices?"":w.kind===mine?"You chose this. Click to use the fastest again.":"Use this connection first";r.className="way"+(w.kind===best?" best":"");c.firstChild.children[0].textContent=w.kind;c.firstChild.children[1].textContent=w.speed?rate(w.speed):"";c.firstChild.children[1].title=w.tested?"Measured by a speed test":"This is an estimate. Test speeds to measure it.";
+      c.children[1].textContent=w.blocked?"Windows Firewall is blocking this cable. Allow it on both PCs.":w.devices?plural(w.devices,"PC")+(w.kind===mine?" connected, you chose this":w.kind===best?" connected, used first":" connected, used as backup"):"Connected, but no PC found here yet"});
 
   renderRace();
 
   renderMoves();
 
-  // Browser link
-  const on=S.share.on;$("share").ariaChecked=on;$("linkOff").hidden=on;
-  for(const i of ["qr","url","copy"])$(i).hidden=!S.share.url;
-  if(on&&!S.share.url){$("linkOff").hidden=false;$("linkOff").textContent="Connect this PC to a network to get a link."}
-  else if(!on)$("linkOff").textContent="For a phone or PC without Ferry. Anyone on this network with the link can download the files you've added and send files to you.";
-  if(S.share.url&&$("url").textContent!==S.share.url){$("url").textContent=S.share.url;const n=S.share.qrSize;
-    const t=document.createElement("template");t.innerHTML=`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR code for the link"><path d="${S.share.qr}"/></svg>`;$("qr").replaceChildren(t.content.firstChild)}
-  if(!S.share.url)$("url").textContent="";
+  renderLink();
 
   // Address and this PC
   sync($("saved"),S.saved.map(a=>({id:a})),a=>{const r=el("div","saved");r.append(el("span","soft",a.id),iconButton("x","Forget "+a.id,()=>post("forget",{address:a.id})));return r},()=>{});
   if(document.activeElement!==$("myName"))$("myName").value=S.me.name;
   const port=S.me.port===S.me.defaultPort?"":":"+S.me.port,ips=S.me.addresses.map(a=>a+port);
   $("ip").textContent=ips[0]||"No network";$("ip").title=ips.join("\n");
-  $("folder").textContent="Saves to "+S.me.saveFolder.split(/[\\/]/).filter(Boolean).pop();$("folder").title="Open "+S.me.saveFolder;
+  $("folder").textContent="Save folder: "+S.me.saveFolder.split(/[\\/]/).filter(Boolean).pop();$("folder").title="Open "+S.me.saveFolder;
 
   renderMini();
 
@@ -342,7 +353,55 @@ function render(){
   fitMini();
 }
 
-// Transfers: what is moving first, split by direction, then finished ones by day
+// Phone link
+let onPhones=null;
+const qrSvg=l=>{const t=document.createElement("template");t.innerHTML=`<svg viewBox="0 0 ${l.qrSize} ${l.qrSize}" shape-rendering="crispEdges" role="img" aria-label="QR code for the link"><path d="${l.qr}"/></svg>`;return t.content.firstChild};
+function renderLink(){
+  const{on,link,phones}=S.share;
+  $("share").ariaChecked=on;$("linkOff").hidden=!!link;$("qr").hidden=$("copy").hidden=$("linkHint").hidden=!link;
+  $("linkOff").textContent=on?"Connect this PC to Wi-Fi or a network to get a code.":"Turn this on to connect a phone over Wi-Fi. You can then view and copy the phone’s files on this PC, and send files to the phone. With a USB cable, just plug the phone in.";
+  if(link&&$("qr").dataset.url!==link.url){$("qr").dataset.url=link.url;$("qr").firstElementChild.replaceChildren(qrSvg(link));$("bigQr").replaceChildren(qrSvg(link));$("bigUrl").textContent=link.url}
+  if(!link){$("qr").dataset.url="";if($("big").open)$("big").close()}
+  $("phones").hidden=!on||!phones.length;
+  sync($("phones"),phones,p=>{const r=el("div","phoneRow");r.append(el("span","cut",p.name),el("span","soft"),iconButton("x",`Disconnect ${p.name}. It has to scan a code to connect again.`,()=>post("removeDevice",{id:p.id})));return r},
+    (r,p)=>{r.children[1].textContent=p.online?"Connected":"Not connected"});
+  // A new phone means the code was used: close the big one and say so
+  if(onPhones){const fresh=phones.find(p=>!onPhones.has(p.id));if(fresh){toast(fresh.name+" is connected");if($("big").open)$("big").close()}}
+  onPhones=new Set(phones.map(p=>p.id));
+  // The open phone window follows what the phone shares
+  const d=$("phone").open&&S.devices.find(d=>d.id===view.id);
+  if($("phone").open&&!d?.online){$("phone").close();toast(view.name+" was disconnected")}
+  else if(d&&d.shared!==view.shared){view.shared=d.shared;openPhone("")}
+}
+
+// The files on a phone. Folders open here; chosen files and folders are copied to the save folder.
+const view={id:"",name:"",shared:0,trail:[],items:[],chosen:new Map,limit:200,byDate:true,loading:false,error:""};
+function showPhone(d){Object.assign(view,{id:d.id,name:d.name,usb:d.phone==="usb",app:d.phone==="app",shared:d.shared,trail:[]});$("phone").showModal();openPhone("")}
+function openPhone(path,name){
+  if(!path){view.trail=[];view.chosen.clear()}else view.trail.push({path,name});
+  loadPhone()}
+function loadPhone(){const path=view.trail.at(-1)?.path||"";Object.assign(view,{items:[],limit:200,loading:true,error:""});$("phoneFind").value="";post("phoneList",{id:view.id,path});drawPhone()}
+function drawPhone(){
+  const q=$("phoneFind").value.trim().toLowerCase(),here=view.trail.at(-1),rows=view.items.filter(i=>!q||i.name.toLowerCase().includes(q)).sort((a,b)=>b.folder-a.folder||(view.byDate?b.changed-a.changed:0)||a.name.localeCompare(b.name,undefined,{numeric:true}));
+  $("phoneBack").hidden=!here;$("phoneTitle").textContent=here?here.name:"Files on "+view.name;$("phoneSort").textContent=view.byDate?"Newest first":"Name A to Z";
+  $("phoneTools").hidden=view.items.length<2;$("phoneList").hidden=!rows.length;$("phoneNone").hidden=rows.length>0;
+  const[b,p]=$("phoneNone").children,say=(x,y)=>{b.textContent=x;p.textContent=y};
+  if(view.loading)say("Opening…",view.usb?"Big folders can take a few seconds over USB.":"");else if(view.error)say("Can’t open this folder",view.error);else if(q)say("No matches","No file or folder here has that in its name.");
+  else if(here)say("This folder is empty","");else if(view.usb)say("Allow access on the phone","Unlock the phone. On Android, tap the USB notification and choose File transfer. On iPhone, tap Allow or Trust. Then press Refresh.");
+  else if(view.app)say("Nothing here yet","This phone’s storage is empty.");else say("Choose a folder on the phone","On the Ferry page on "+view.name+", tap “Choose a folder” or “Choose photos”. To see every folder, install the Ferry app from that page (Android).");
+  $("phoneRefresh").hidden=!(view.usb||view.app)||view.loading;
+  sync($("phoneList"),[...rows.slice(0,view.limit).map(i=>({...i,id:i.path})),...(rows.length>view.limit?[{id:"/more",more:true}]:[])],i=>{
+    if(i.more){const m=el("button","pill","Show more");m.onclick=()=>{view.limit+=500;drawPhone()};return m}
+    const r=el("div","prow"),c=el("button","check1"),k=el("i"),b=el("button","body");k.append(icon("tick"));c.append(k);c.setAttribute("role","checkbox");c.ariaLabel="Select "+i.name;
+    const pick=()=>{view.chosen.has(i.path)?view.chosen.delete(i.path):view.chosen.set(i.path,{name:i.name,path:i.path,folder:i.folder,size:i.size,changed:i.changed});drawPhone()};
+    c.onclick=pick;b.onclick=i.folder?()=>openPhone(i.path,i.name):pick;b.title=i.name;
+    b.append(icon(i.folder?"folder":"file"),el("span","cut",i.name),el("span","soft",[i.folder&&!i.size?"":size(i.size),i.changed?new Date(i.changed).toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"}):""].filter(Boolean).join(", ")));r.append(c,b);return r},
+  (r,i)=>{if(!i.more)r.firstChild.ariaChecked=view.chosen.has(i.path)});
+  const all=[...view.chosen.values()],bytes=all.reduce((n,i)=>n+i.size,0),folder=S.me.saveFolder.split(/[\\/]/).filter(Boolean).pop();
+  $("phoneCount").textContent=all.length?`${all.length} selected${bytes?", "+size(bytes):""}`:"";$("phoneClear").hidden=!all.length;$("phoneCopy").disabled=!all.length||view.busy;$("phoneCopy").textContent=view.busy?"Starting…":"Copy to this PC";$("phoneCopy").title="Saves to "+folder;
+}
+
+// Transfers: what is moving first, split// Transfers: what is moving first, split by direction, then finished ones by day
 const views=new Map();let show="all",watched="";
 const toggle=(set,id)=>set.has(id)?set.delete(id):set.add(id);
 /* One line per file or folder: what it is, its name, and how far along it is. */
@@ -373,7 +432,7 @@ function renderMoves(){
   const days=new Map();for(const t of list.filter(t=>t.finished)){const k=day(t.at);days.has(k)?days.get(k).push(t):days.set(k,[t])}
   for(const[k,ts]of days)group(k,"Finished "+(k==="Today"||k==="Yesterday"?k.toLowerCase():k),ts,"");
   $("noMoves").hidden=list.length>0;$("moveList").hidden=!list.length;$("clearHistory").hidden=!S.transfers.some(t=>t.finished);
-  const[b,p]=$("noMoves").children;b.textContent=show==="sent"?"Nothing sent yet":show==="received"?"Nothing received yet":"Nothing moving yet";p.textContent=show==="sent"?"Files you send show up here.":show==="received"?"Files you receive show up here.":"Sent and received files show up here.";
+  const[b,p]=$("noMoves").children;b.textContent=show==="sent"?"Nothing sent yet":show==="received"?"Nothing received yet":"No transfers yet";p.textContent=show==="sent"?"Files you send show up here.":show==="received"?"Files you receive show up here.":"Files you send and receive show up here.";
   sync($("moveList"),items,t=>{
     if(t.heading){const g=el("div","group");g.append(el("span"),el("span","soft"));return g}
     const r=el("div","move"),l=el("div","line"),m=el("div","mid"),p=el("div","panel"),link=el("button","text"),more=el("button","quiet"),act=el("button","pill");m.append(Object.assign(el("div","title cut",t.title),{title:t.title}),el("div","sub cut"));
@@ -385,7 +444,7 @@ function renderMoves(){
     const[bar,,mid,more,act]=r.firstChild.children,f=t.total?t.done/t.total:0,who=(t.incoming?"From ":"To ")+t.peerName,pc=Math.floor(f*100)+"%";
     r.classList.toggle("past",t.finished);bar.style.setProperty("--p",f);
     const sub=mid.children[1],time=new Date(t.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-    sub.textContent={Waiting:`${who}, waiting for them to accept`,Active:`${who}, ${pc}`+(t.speed>0?`, ${size(t.speed)}/s, ${left((t.total-t.done)/t.speed)}`:""),
+    sub.textContent={Waiting:`${who}, waiting for ${t.peerName} to accept`,Active:`${who}, ${pc}`+(t.speed>0?`, ${size(t.speed)}/s, ${left((t.total-t.done)/t.speed)}`:""),
       Retrying:t.incoming?`${who}, waiting for the sender to reconnect`:`${who}, switching connection`,Interrupted:t.error,Failed:`${who}, ${time}. ${t.error||"Didn't finish"}`,Declined:`${who}, ${time}. Declined`,
       Cancelled:`${who}, ${time}. Cancelled`,Done:`${who}, ${time}, ${size(t.total)}`}[t.state];
     sub.title=t.finished?sub.textContent:`${size(t.done)} of ${size(t.total)}${t.via?" over "+t.via:""}`;const bad=t.state==="Failed"||t.state==="Interrupted";sub.classList.toggle("bad",bad);sub.classList.toggle("cut",!bad);
@@ -413,7 +472,7 @@ function renderMini(){
   clearTimeout(miniTimer);let again=0;
   sync($("miniList"),online,d=>{
     const r=el("div","mrow"),l=el("div","mline"),h=el("button","hit"),c=iconButton("chev","",()=>{toggle(openDevices,d.id);render()});c.classList.add("chev");h.append(el("b","cut"),el("span","soft cut"));
-    h.onclick=()=>S.staged.length?post("send",{peers:[d.id]}):post("pickAndSend",{id:d.id});
+    h.onclick=()=>S.staged.length?(post("send",{peers:[d.id]}),tellPhone([d.id])):post("pickAndSend",{id:d.id});
     l.append(el("div","bar"),h,c);r.append(l,el("div","inside"));return r},
   (r,d)=>{const[bar,h,more]=r.firstChild.children,mine=S.transfers.filter(t=>t.peerId===d.id),live=mine.filter(t=>!t.finished);
     // A finished transfer stays on its row for a few seconds, then the row goes back to normal
@@ -423,9 +482,9 @@ function renderMini(){
     const open=live.length>0&&openDevices.has(d.id);more.hidden=!live.length;more.ariaExpanded=open;more.ariaLabel=more.title=(open?"Hide":"Show")+" what is being sent and received";
     h.children[0].textContent=d.name;h.title=S.staged.length?"Send to "+d.name:"Choose files to send to "+d.name;
     const state=x=>live.length>0&&live.every(t=>t.state===x);
-    h.children[1].textContent=state("Waiting")?"Waiting for them to accept":state("Retrying")?"Switching connection":state("Interrupted")?"Connection lost. Open the full window to resume"
+    h.children[1].textContent=state("Waiting")?`Waiting for ${d.name} to accept`:state("Retrying")?"Switching connection":state("Interrupted")?"Connection lost. Open the full window to resume"
       :live.length?`${out.length&&inn.length?"Sending and receiving":out.length?"Sending":"Receiving"}, ${pc}${speed>0?`, ${size(speed)}/s`:""}`
-      :show?{Done:`${last.incoming?"Received":"Sent"} ${last.title}`,Declined:"They declined",Cancelled:"Cancelled",Failed:last.error||"Didn't finish"}[last.state]:d.routes[0]?path(d.routes[0]):"";
+      :show?{Done:`${last.incoming?"Received":"Sent"} ${last.title}`,Declined:`${d.name} declined`,Cancelled:"Cancelled",Failed:last.error||"Didn't finish"}[last.state]:d.routes[0]?path(d.routes[0]):"";
     const box=r.lastChild;box.hidden=!open;if(!open)return;
     sync(box,[["Sending",out],["Receiving",inn]].filter(([,ts])=>ts.length).map(([name,ts])=>({id:name,name,ts})),g=>{
       const w=el("div"),t=el("div","group"),c=el("button","text","Cancel");c.onclick=()=>w.dataset.ids.split(",").forEach(id=>post("cancel",{id}));t.append(el("span","",g.name),c);w.append(t,el("div"));return w},
@@ -442,7 +501,7 @@ function fitMini(){
   if(height!==miniHeight){miniHeight=height;post("miniHeight",{height})}
 }
 function setMode(mini){
-  miniHeight=0;for(const d of ["guide","race"])if($(d).open)$(d).close();
+  miniHeight=0;for(const d of ["guide","race","phone","big"])if($(d).open)$(d).close();
   if(mini)document.documentElement.dataset.mini="";else delete document.documentElement.dataset.mini;
   render();
 }
@@ -463,11 +522,11 @@ function renderRace(){
       l.children[0].children[0].textContent=r.kind+(several?" to "+r.device:"");
       l.children[0].children[1].textContent=r.state==="failed"||!r.speed?"":rate(r.speed);
       l.children[1].firstChild.style.width=r.state==="failed"?"0":Math.max(r.speed?1.5:0,r.speed/top*100)+"%";
-      l.children[2].textContent=r.state==="failed"?r.error:r.state==="waiting"?"Up next":r.speed?`${size(r.speed/8)} per second`:"Connecting"});
+      l.children[2].textContent=r.state==="failed"?r.error:r.state==="waiting"?"Waiting":r.speed?`${size(r.speed/8)} per second`:"Connecting"});
   $("raceAgain").disabled=t.running;$("raceClose").textContent=t.running?"Stop":"Close";
 }
-const startRace=()=>{$("raceTitle").textContent="Getting ready";$("raceSub").textContent="";$("lanes").replaceChildren();$("raceAgain").disabled=true;post("speedTest",{peers:[...picked]})};
-$("test").onclick=()=>{if(!S.devices.some(d=>d.online))return toast("Open Ferry on another PC first, so there's something to test with.");
+const startRace=()=>{$("raceTitle").textContent="Getting ready";$("raceSub").textContent="";$("lanes").replaceChildren();$("raceAgain").disabled=true;post("speedTest",{peers:[...picked].filter(id=>!S.devices.find(d=>d.id===id)?.phone)})};
+$("test").onclick=()=>{if(!S.devices.some(d=>d.online&&!d.phone))return toast("Open Ferry on another PC first, so there's something to test with.");
   if(S.transfers.some(t=>["Active","Retrying","Waiting"].includes(t.state)))return toast("Wait for current transfers to finish, so the result is accurate.");$("race").showModal();startRace()};
 $("raceAgain").onclick=startRace;$("raceClose").onclick=()=>$("race").close();$("race").onclose=()=>post("stopSpeedTest");
 // Guide: one topic at a time, each with a picture whose numbers match the steps
@@ -480,21 +539,23 @@ const fakeQr=()=>{let d="";const eye=(x,y)=>`M${x} ${y}h7v7h-7zM${x+1} ${y+1}v5h
   return `<svg class="qr" viewBox="0 0 21 21"><path fill-rule="evenodd" d="${eye(0,0)+eye(14,0)+eye(0,14)+d}"/></svg>`};
 const topics=[
   {name:"Send files",pic:()=>`<div class="card big" data-n="1"><div class="huge">3 files</div><div class="f2">${svg("folder")}Holiday photos</div><div class="f2">${svg("file")}Interview.mp4</div><span class="pill" data-n="3">Send to Office laptop</span></div><div class="stack">${card("Office laptop","Wi-Fi, 600 Mbps","467 665 095",true,2)}${card("Living room PC","Ethernet, 1 Gbps","070 493 486")}</div>`,
-    steps:["Drag files or folders onto the big tile, or use <b>Add files</b> and <b>Add folder</b>.","Click the PC that should get them. You can click several.","Press the <b>Send</b> button."],tip:"Quicker: drop the files straight onto a PC in the Devices tile and they go at once."},
-  {name:"Receive files",pic:()=>`<div class="card" style="width:344px"><b style="font-size:18px">Studio PC wants to send you Holiday photos</b><div class="code" data-n="1" style="margin:13px 0;padding:10px 14px"><b>581 297 730</b></div><div class="f2" style="margin-bottom:13px"><span class="box"></span><span class="after" data-n="2">Always accept from this device</span></div><div class="row"><span class="pill" style="text-align:center">Decline</span><span class="pill solid" data-n="3" style="text-align:center">Accept</span></div></div>`,
+    steps:["Drag files or folders onto the big tile, or use <b>Add files</b> and <b>Add folder</b>.","Click the PC that should get them. You can click several.","Press the <b>Send</b> button."],tip:"To send faster, drop the files on a PC under <b>Devices</b>. They are sent right away."},
+  {name:"Receive files",pic:()=>`<div class="card" style="width:344px"><b style="font-size:18px">Studio PC wants to send you Holiday photos</b><div class="code" data-n="1" style="margin:13px 0;padding:10px 14px"><b>581 297 730</b></div><div class="f2" style="margin-bottom:13px"><span class="box"></span><span class="after" data-n="2">Always accept files from this device</span></div><div class="row"><span class="pill" style="text-align:center">Decline</span><span class="pill solid" data-n="3" style="text-align:center">Accept</span></div></div>`,
     steps:["The sender sees this same code on the card with your PC’s name. If it’s different, decline.","Tick this for your own PCs, so they never have to ask again.","Press <b>Accept</b>. The files go to the folder named under <b>This PC</b>."],tip:"A file you already have is never overwritten. To make a PC ask again, click Trusted on its card."},
   {name:"Connect two PCs",pic:()=>`<div class="stack" style="justify-items:center;gap:20px"><div style="display:flex;align-items:center;gap:14px"><div class="pc"><span data-n="1" style="display:block">${laptop}</span>Studio PC</div><div class="wire"><span>Wi-Fi or a cable</span><i data-n="2"></i></div><div class="pc">${laptop}Office laptop</div></div><div style="display:flex;gap:8px;width:400px" data-n="3"><span class="soft" style="flex:1;background:var(--raise);border-radius:14px;padding:9px 13px">192.168.1.20</span><span class="pill">Connect</span></div></div>`,
     steps:["Open Ferry on both PCs. On the same Wi-Fi or network, they find each other.","For more speed, join them with a Thunderbolt or network cable and wait a few seconds. If you see <b>Allow</b>, press it on both PCs.","Still missing? Type the other PC’s address. It’s under <b>This PC</b> on that PC."],tip:"An ordinary USB cable can’t join two PCs."},
-  {name:"Pick a connection",pic:()=>`<div class="card ways"><div class="head" style="margin:0"><h2>Available now</h2><span class="text before" data-n="3">Test speeds</span></div><div class="way best" data-n="1"><div class="top"><span>Thunderbolt</span><span>20 Gbps</span></div><div class="soft">1 device, used first</div></div><div class="way" data-n="2"><div class="top"><span>Wi-Fi</span><span>600 Mbps</span></div><div class="soft">2 devices, backup</div></div></div>`,
+  {name:"Pick a connection",pic:()=>`<div class="card ways"><div class="head" style="margin:0"><h2>Connections</h2><span class="text before" data-n="3">Test speeds</span></div><div class="way best" data-n="1"><div class="top"><span>Thunderbolt</span><span>20 Gbps</span></div><div class="soft">1 PC connected, used first</div></div><div class="way" data-n="2"><div class="top"><span>Wi-Fi</span><span>600 Mbps</span></div><div class="soft">2 PCs connected, used as backup</div></div></div>`,
     steps:["Ferry uses the highlighted connection. It starts with the fastest and moves to the next one if that fails.","Click another connection to use it first.","<b>Test speeds</b> races them all, so you can see which one is really fastest."],tip:"The speed test saves nothing on the other PC."},
   {name:"Follow transfers",pic:()=>`<div data-n="1"><div class="move"><div class="line"><div class="bar" style="--p:.45"></div>${svg("up")}<div class="mid"><div class="title">Interview.mp4 and 1 more</div><div class="sub">To Office laptop, 45%, 8 s left</div></div><span class="quiet" data-n="2">Hide files</span><span class="pill" data-n="3">Cancel</span></div><div class="panel"><div class="item now">${svg("file")}<span class="cut">Interview.mp4</span><span>82%</span></div><div class="item">${svg("folder")}<span class="cut">Holiday photos</span><span>604 MB</span></div></div></div></div>`,
-    steps:["The line fills up as the files go across.","<b>Show files</b> and <b>Hide files</b> only open and close the list. They don’t touch the transfer.","<b>Cancel</b> stops it. When files have arrived, <b>Open folder</b> takes its place."],tip:"If the connection drops, Ferry reconnects and carries on where it stopped. If it gives up, press Resume."},
+    steps:["The line shows how much has been sent.","<b>Show files</b> and <b>Hide files</b> only open and close the list. They don’t touch the transfer.","<b>Cancel</b> stops it. When files have arrived, <b>Open folder</b> takes its place."],tip:"If the connection drops, Ferry reconnects and carries on where it stopped. If it can’t reconnect, press Resume."},
   {name:"Mini mode",pic:()=>`<div class="card" style="background:var(--raise);padding:12px;display:grid;gap:8px"><div class="f2" style="justify-content:space-between;font-weight:600;padding:0 4px"><span>Drop files on a device</span><span class="before" data-n="3"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span></div><div data-n="1"><div class="mrow"><div class="mline"><span class="hit"><b>Living room PC</b><span class="soft">Ethernet, 1 Gbps</span></span></div></div></div><div class="mrow"><div class="mline"><div class="bar" style="--p:.45"></div><span class="hit"><b>Office laptop</b><span class="soft">Sending, 45%</span></span><span class="before" data-n="2" style="margin-right:16px"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M6 15l6-6 6 6"/></svg></span></div><div class="inside"><div class="group">Sending</div><div class="item now">${svg("file")}<span class="cut">Interview.mp4</span><span>82%</span></div></div></div></div>`,
-    steps:["Drop files on a PC to send them, or click the PC to choose files.","The arrow shows what is being sent and received.","This brings back the full window."],tip:"Start mini mode with the small window icon at the top of the Devices tile. Drag the widget by its top edge."},
-  {name:"Phones and other PCs",pic:()=>`<div class="card" style="width:226px"><div class="head"><h2>Browser link</h2><span class="before" data-n="1"><span class="switch" aria-checked="true" style="display:block"></span></span></div><div style="display:grid;place-items:center"><span data-n="2">${fakeQr()}</span></div></div><div class="phone" data-n="3"><b>Studio PC</b><span class="f2">${svg("file")}Interview</span><span class="pill solid">Download</span><span class="pill">Send files</span></div>`,
-    steps:["Turn on <b>Browser link</b>. The other device doesn’t need Ferry.","Scan the code with a phone on the same Wi-Fi, or open the link on another PC.","Download what is on your big tile, or send files back."],tip:"This link isn’t encrypted, and anyone on the network who has it can use it. Turn it off when you’re done."},
-  {name:"Your PC and settings",pic:()=>`<div class="stack" style="justify-items:center;gap:22px"><div style="display:flex;gap:18px">${["shrink","theme"].map((id,i)=>`<span class="icon" data-n="${i+1}">${$(id).innerHTML}</span>`).join("")}</div><div class="card" style="width:330px"><span class="soft" style="font-size:13px">This PC</span><div style="font-size:20px;font-weight:600"><span class="after" data-n="3">Studio PC</span></div><div class="f2" style="justify-content:space-between;margin-top:12px"><span class="text after" data-n="4">Saves to Downloads</span><span class="text before" data-n="5">Change</span></div></div></div>`,
-    steps:["Shrinks Ferry to a small widget in the corner.","Switches between dark and white.","Click the name to change what other PCs see.","Opens the folder with your received files.","Picks a different folder."]}];
+    steps:["Drop files on a PC to send them, or click the PC to choose files.","The arrow shows what is being sent and received.","Click here to go back to the full window."],tip:"Start mini mode with the small window icon at the top of the Devices tile. Drag the widget by its top edge."},
+  {name:"Connect a phone",pic:()=>`<div class="card" style="width:226px"><div class="head"><h2>Phone link</h2><span class="before" data-n="1"><span class="switch" aria-checked="true" style="display:block"></span></span></div><div style="display:grid;place-items:center"><span data-n="2">${fakeQr()}</span></div></div><div class="device" data-n="3"><span class="name">Android phone</span><span class="soft">Wi-Fi</span><span class="trust">View files</span></div>`,
+    steps:["<b>Wi-Fi:</b> turn on <b>Phone link</b>.","Scan the code with the phone’s camera. Click the code to make it bigger.","The phone appears under <b>Devices</b>. <b>USB cable:</b> just plug the phone in, unlock it, and choose File transfer (Android) or Trust (iPhone)."],tip:"Android: install the Ferry app from the page that opens. Your PC can then view every folder, also with the phone’s screen off."},
+  {name:"Copy files from a phone",pic:()=>`<div class="phone" data-n="1" style="width:138px"><b>Let Studio PC view your files</b><span class="pill">Choose a folder</span></div><div class="card" data-n="2" style="width:318px"><div class="head"><h2>Files on Android phone</h2></div><div class="f2">${svg("folder")}Camera</div><div class="f2">${svg("folder")}Screenshots</div><div class="f2">${svg("file")}Invoice.pdf</div><div style="display:flex;justify-content:flex-end;margin-top:12px"><span class="pill solid" data-n="3">Copy to this PC</span></div></div>`,
+    steps:["On the phone, tap <b>Choose a folder</b>. With the Android app or a USB cable, skip this step.","On this PC, click <b>View files</b> on the phone’s card. Open folders and select what you need.","Press <b>Copy to this PC</b>. You can copy whole folders too."],tip:"Files are only copied. Ferry can’t delete anything on the phone, and the phone can’t see the files on this PC."},
+  {name:"Your PC and settings",pic:()=>`<div class="stack" style="justify-items:center;gap:22px"><div style="display:flex;gap:18px">${["shrink","theme"].map((id,i)=>`<span class="icon" data-n="${i+1}">${$(id).innerHTML}</span>`).join("")}</div><div class="card" style="width:330px"><span class="soft" style="font-size:13px">This PC</span><div style="font-size:20px;font-weight:600"><span class="after" data-n="3">Studio PC</span></div><div class="f2" style="justify-content:space-between;margin-top:12px"><span class="text after" data-n="4">Save folder: Downloads</span><span class="text before" data-n="5">Change</span></div></div></div>`,
+    steps:["Turns Ferry into a small window in the corner.","Switches between dark and white.","Click the name to change what other PCs see.","Opens the folder with your received files.","Changes which folder that is."]}];
 function openTopic(i){
   const t=topics[i],box=$("topic");box.innerHTML=`<div class="pic" aria-hidden="true">${t.pic()}</div><ol>${t.steps.map((s,n)=>`<li><span class="num">${n+1}</span><span>${s}</span></li>`).join("")}</ol>${t.tip?`<p class="tip">${t.tip}</p>`:""}`;
   box.scrollTop=0;box.ariaLabel=t.name;[...$("topics").children].forEach((b,n)=>b.ariaCurrent=n===i);$("topics").children[i].scrollIntoView({block:"nearest",inline:"nearest"});
@@ -506,9 +567,14 @@ $("auto").onclick=()=>post("prefer",{kind:""});
 const answer=accept=>post("answer",{id:$("ask").dataset.id,accept,trust:accept&&$("askTrust").checked});
 $("yes").onclick=()=>answer(true);$("no").onclick=()=>answer(false);$("ask").oncancel=e=>{e.preventDefault();answer(false)};
 document.querySelectorAll("[data-cmd]").forEach(b=>{if(b.closest("main")&&!b.closest(".move"))b.onclick=()=>post(b.dataset.cmd)});
-$("go").onclick=()=>{post("send",{peers:[...picked]});picked.clear();render()};
+// A browser only saves files after a tap, so say where to tap
+const tellPhone=ids=>{const d=S.devices.find(d=>d.phone==="wifi"&&ids.includes(d.id));if(d)toast(`Now tap Download on ${d.name}`)};
+$("go").onclick=()=>{post("send",{peers:[...picked]});tellPhone([...picked]);picked.clear();render()};
 $("theme").onclick=()=>post("theme",{theme:S.me.theme==="light"?"dark":"light"});
-$("share").onclick=()=>post("share",{on:!S.share.on});$("copy").onclick=()=>post("copy",{text:S.share.url});
+$("share").onclick=()=>post("share",{on:!S.share.on});$("copy").onclick=()=>post("copy",{text:$("qr").dataset.url});
+$("phoneClose").onclick=()=>$("phone").close();$("phoneBack").onclick=()=>{view.trail.pop();loadPhone()};$("phoneRefresh").onclick=loadPhone;$("phoneSort").onclick=()=>{view.byDate=!view.byDate;drawPhone()};$("phoneFind").oninput=()=>{view.limit=200;drawPhone()};
+$("phoneClear").onclick=()=>{view.chosen.clear();drawPhone()};$("phoneCopy").onclick=()=>{view.busy=true;post("phoneCopy",{id:view.id,items:[...view.chosen.values()]});drawPhone()};
+$("qr").firstElementChild.onclick=()=>$("big").showModal();$("bigClose").onclick=()=>$("big").close();
 $("connect").onsubmit=e=>{e.preventDefault();const a=$("addr").value.trim();if(!a)return $("addr").focus();$("connectGo").disabled=true;$("connectGo").textContent="Connecting";post("connect",{address:a})};
 $("myName").onblur=()=>{const n=$("myName").value.trim();if(n&&n!==S.me.name)post("rename",{name:n});else $("myName").value=S.me.name};
 $("myName").onkeydown=e=>{if(e.key==="Enter")e.target.blur();if(e.key==="Escape"){e.target.value=S.me.name;e.target.blur()}};
@@ -518,12 +584,14 @@ const spot=e=>isMini()?e.target.closest?.(".mrow")||($("miniList").children.leng
 const mark=n=>document.querySelectorAll(".over").forEach(o=>o!==n&&o.classList.remove("over"))||n?.classList.add("over");
 addEventListener("dragover",e=>{e.preventDefault();if(![...e.dataTransfer.types].includes("Files")){e.dataTransfer.dropEffect="none";return}e.dataTransfer.dropEffect="copy";mark(spot(e))});
 addEventListener("dragleave",e=>{if(!e.relatedTarget)mark(null)});
-addEventListener("drop",e=>{e.preventDefault();const s=spot(e);mark(null);if(e.dataTransfer.files.length)host.postMessageWithAdditionalObjects({cmd:"dropped",peer:s.dataset.key||""},e.dataTransfer.files)});
+addEventListener("drop",e=>{e.preventDefault();const s=spot(e);mark(null);if(e.dataTransfer.files.length)host.postMessageWithAdditionalObjects({cmd:"dropped",peer:s.dataset.key||""},e.dataTransfer.files),tellPhone([s.dataset.key])});
 
 let toastTimer;
 function toast(text){const t=$("toast");t.textContent=text;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),4500)}
 host.addEventListener("message",({data})=>{
   if(data.type==="state"){S=data;render()}
+  else if(data.type==="phoneFiles"){if(data.id===view.id&&data.path===(view.trail.at(-1)?.path||"")){Object.assign(view,{items:data.items,error:data.error,loading:false});drawPhone()}}
+  else if(data.type==="phoneCopying"){view.busy=false;if(data.error){toast(data.error);drawPhone()}else{view.chosen.clear();$("phone").close();toast("Copying from "+view.name+". Progress is under Transfers.")}}
   else if(data.type==="mode")setMode(data.mini);
   else if(data.type==="toast"){toast(data.text);if($("connectGo").disabled){$("connectGo").disabled=false;$("connectGo").textContent="Connect";if(!data.error)$("addr").value=""}}});
 post("ready");

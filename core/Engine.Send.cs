@@ -15,6 +15,7 @@ public sealed partial class Engine
 
     public string? Send(string peerId, IReadOnlyList<string> paths)
     {
+        if (PhoneName(peerId) is { } phone) return SendToPhone(peerId, phone, paths);
         var items = paths.Select(StagedItem.From).OfType<StagedItem>().Where(i => i.Files.Count > 0).ToList();
         if (items.Count == 0) return null;
         // Two items from different folders can share a name; keep them apart on the other side.

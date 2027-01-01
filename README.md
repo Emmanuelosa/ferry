@@ -20,15 +20,15 @@ Ferry runs on 64-bit Windows 10 and 11 and needs the WebView2 Runtime, which Win
 
 - **Same network:** devices appear on their own.
 - **Network cable:** join two PCs with an Ethernet or Thunderbolt cable. They appear after Windows gives the link an address, which can take a minute.
-  Windows treats such a cable as a public network and blocks Ferry on it. When that happens, **Available now** shows an **Allow** button. Press it on both PCs. It adds one firewall rule for Ferry, limited to cable addresses (169.254.x.x).
+  Windows treats such a cable as a public network and blocks Ferry on it. When that happens, **Connections** shows an **Allow** button. Press it on both PCs. It adds one firewall rule for Ferry, limited to cable addresses (169.254.x.x).
 - **Address:** type the other PC's address when a network blocks discovery.
-- **Browser link:** turn it on and scan the QR code or open the link on a device without Ferry. The link stops working when you turn it off.
+- **Phones:** scan a QR code for Wi-Fi, or plug in a USB cable. See [Phones](#phones).
 
 Ferry lists the connections that are available now and sends over the fastest path to each device. If that path fails, it moves to the next one and carries on from the same point. Speeds come from what each adapter reports (Wi-Fi is halved, as it rarely reaches its advertised rate) and use the slower end of the path.
 
 A path that failed is tried last for the next minute. A faster connection plugged in during a transfer is used from the next transfer.
 
-Click a connection under **Available now** to use it first instead; the others stay as backups. Your choice applies to new transfers until you undo it or close Ferry.
+Click a connection under **Connections** to use it first instead; the others stay as backups. Your choice applies to new transfers until you undo it or close Ferry.
 
 **Test speeds** sends three seconds of throwaway data over each connection in turn, to the selected devices or all of them. Ferry uses the measured speeds to pick the fastest for the next 30 minutes. Real files can be slower if a disk can't keep up.
 
@@ -37,6 +37,34 @@ Click a connection under **Available now** to use it first instead; the others s
 Transfers are grouped into sending, receiving and finished. **Show files** lists the files and folders that were sent, and **Show every file** also looks inside the folders.
 
 <img src="docs/send.png" alt="The light theme, with files ready to send to a chosen PC" width="720">
+
+To take an old PC or phone off the list, press **Remove** on its card while it is offline.
+
+## Phones
+
+View and copy a phone's files from the PC, and send files and folders to the phone. On Android, use the Ferry app. Without it, the phone's browser or a USB cable works too.
+
+<img src="docs/phone-files.png" alt="A phone's camera folder opened in Ferry, with two files selected" width="560">
+
+**Android app:** turn on **Phone link** and scan the code with the phone's camera. On the page that opens, install the app, come back to the page and tap **Connect the app**. In the app, allow access to all files. The PC can then view every folder, including Download and memory cards, and the phone stays connected with its screen off. Files you send to it are saved in `Download/Ferry` without a tap. To send from the phone, use **Share** in any app and choose Ferry.
+
+The app comes from your own PC, not from a store, so Android asks you to allow the install. It shows a notification while it is connected, and uses some battery. Tap **Disconnect** when you don't need it.
+
+**Over Wi-Fi without the app:** scan the same code. On the page, tap **Choose a folder** to let the PC view it, and keep the page open and the screen on while you copy. Browsers can't open some folders, such as Download. The page can also send files or a whole folder to the PC by itself.
+
+**Over a USB cable:** plug the phone in and unlock it. On Android, tap the USB notification and choose **File transfer**. On iPhone, tap **Trust** or **Allow**.
+
+Either way, the phone appears under **Devices**. Click **View files** to open its folders, select what you need and press **Copy to this PC**. To send to the phone, drop files on its card:
+
+- With the app they are saved right away.
+- On the phone's page they wait until you tap **Download**. A folder arrives as a zip file.
+- Over USB they are copied into `Download/Ferry` on an Android phone. iPhones don't accept files this way, so use Wi-Fi.
+
+<img src="docs/phone.png" alt="The page on the phone" width="300">
+
+Ferry can't delete, rename or replace anything on the phone. The phone can't see the PC's files, only the ones you send to it.
+
+Each code connects one phone, which stays connected until you remove it in Ferry. Save the page to the phone's home screen to open it next time without scanning. If the PC's address has changed, scan again.
 
 ## Mini mode
 
@@ -48,7 +76,8 @@ The small window icon at the top turns Ferry into a widget in the top-right corn
 
 - App-to-app transfers use TLS with a permanent key on each device. Every file is checked with SHA-256.
 - Both PCs show the same nine-digit code for each other. Compare them before choosing Trust.
-- The browser link uses plain HTTP, so others on the same network could intercept it. Use it on networks you trust.
+- The Android app uses an encrypted connection and checks that it is talking to your PC. A PC you connect can view all of the phone's shared storage until you tap **Disconnect** or remove it.
+- The phone's web page, which also hands over the app and its connection code, uses plain HTTP, because browsers reject self-made certificates. Someone able to intercept traffic on the same network could read or change what is sent. Use it on networks you trust, and turn it off on others.
 
 ## Build
 
@@ -61,11 +90,12 @@ The finished app is `dist\Ferry.exe`.
 
 ## Layout
 
-- `core/` finds devices, sends, receives and runs the browser link. Nothing in it depends on the Windows interface.
+- `core/` finds devices, sends, receives and runs the phone link. Nothing in it depends on the Windows interface.
+- `android/` is the Android app. `android/build.ps1` builds it with the Android SDK, and `build.ps1` then puts it inside `Ferry.exe`.
 - `app/` is the Windows window (`MainWindow.cs`) and the interface (`ui.html`).
 - `tests/` runs real engines against each other, including dropped connections.
 
-Ports: TCP 48620 (transfers), TCP 48621 (browser link), UDP 48619 (discovery).
+Ports: TCP 48620 (transfers), TCP 48621 (phone page), TCP 48622 (Android app), UDP 48619 (discovery).
 Settings are kept in `%LOCALAPPDATA%\Ferry`.
 
 ## License

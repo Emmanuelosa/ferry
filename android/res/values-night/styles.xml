@@ -1,0 +1,12 @@
+<resources>
+    <color name="bg">#050506</color><color name="tile">#141518</color><color name="raise">#202226</color><color name="ink">#F4F5F6</color>
+    <color name="soft">#979CA5</color><color name="inv">#F4F5F6</color><color name="invInk">#0B0C0E</color><color name="invSoft">#565A62</color><color name="invRaise">#E2E4E7</color>
+    <color name="bad">#FF8A80</color><bool name="light">false</bool>
+    <style name="Ferry" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">@bool/light</item>
+        <item name="android:colorAccent">@color/ink</item>
+    </style>
+</resources>

@@ -164,20 +164,29 @@ sealed class Outgoing : Transfer
     private protected override (string, long, long) FileAt(int i) => (Files[i].Relative, Files[i].Size, Progress[i]);
 }
 
-sealed class Incoming : Transfer
+sealed class Incoming(int lanes = 1) : Transfer
 {
     public sealed class Part
     {
         public long Received;
         public bool Complete;
+        /// <summary>1 while a request is writing this file.</summary>
+        public int Busy;
+        public volatile CancellationTokenSource? Current;
         public IncrementalHash Hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
     }
 
     public required WireFile[] Files { get; init; }
     public required string Code { get; init; }
     public Part[] Parts = [];
-    public readonly SemaphoreSlim Gate = new(1);
-    public volatile CancellationTokenSource? Current;
+    /// <summary>How many files may arrive at once. Phones send several, which makes many small photos much quicker.</summary>
+    public int Lanes { get; } = lanes;
+    public readonly SemaphoreSlim Gate = new(lanes);
+    /// <summary>Sent from a phone's browser, which can't add a checksum.</summary>
+    public bool FromPhone { get; init; }
+    public long Touched;
+    /// <summary>When each file was last changed on the phone, so photos keep their dates. 0 if unknown.</summary>
+    public long[]? Dates { get; init; }
     /// <summary>The request currently waiting for an answer.</summary>
     public CancellationTokenSource? Asking;
     public readonly TaskCompletionSource<bool> Answer = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -191,6 +200,13 @@ sealed class Incoming : Transfer
     private protected override (string, long, long) FileAt(int i) => (Files[i].Path, Files[i].Size, Parts[i].Complete ? -1 : Parts[i].Received);
 
     public long[] Offsets() => [.. Parts.Select(p => p.Complete ? -1 : p.Received)];
+}
+
+/// <summary>A phone fetching a file or a folder. It may use several connections at once.</summary>
+sealed class PhoneDownload : Transfer
+{
+    public required string Key { get; init; }
+    public int Live, Requests;
 }
 
 /// <summary>Another device and every path that currently leads to it.</summary>

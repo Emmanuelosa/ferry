@@ -8,7 +8,7 @@ namespace Ferry.Core;
 
 public sealed partial class Engine
 {
-    const int MaxFiles = 200_000, MaxWaitingRequests = 10;
+    internal const int MaxFiles = 200_000, MaxWaitingRequests = 10;
     const string PartialName = ".ferry-partial";
 
     async Task HandlePeer(HttpContext c)
@@ -38,7 +38,7 @@ public sealed partial class Engine
         catch (Exception e) when (e is OperationCanceledException or IOException) { c.Abort(); }
     }
 
-    static async Task<T> ReadJson<T>(HttpContext c) =>
+    internal static async Task<T> ReadJson<T>(HttpContext c) =>
         await JsonSerializer.DeserializeAsync<T>(c.Request.Body, JsonSerializerOptions.Web, c.RequestAborted) ?? throw new JsonException();
 
     async Task HandleHello(HttpContext c, string peerId)
@@ -49,14 +49,16 @@ public sealed partial class Engine
         await c.Response.WriteAsJsonAsync(new Hello(Settings.DeviceName, Port));
     }
 
-    static LocalAddress? AdapterOf(HttpContext c) =>
+    internal static LocalAddress? AdapterOf(HttpContext c) =>
         c.Connection.LocalIpAddress is { } ip ? Network.Local().FirstOrDefault(l => l.Address.Equals(ip.MapToIPv4())) : null;
+
+    internal static bool Sensible(WireFile[]? files) => files is { Length: > 0 and <= MaxFiles }
+        && files.All(f => f is not null && !string.IsNullOrEmpty(f.Path) && f.Path.Length <= 4000 && f.Size is >= 0 and <= 1L << 46);
 
     async Task HandleOffer(HttpContext c, string peerId)
     {
         var offer = await ReadJson<Offer>(c);
-        if (offer.Id is not { Length: 32 } || !offer.Id.All(char.IsAsciiHexDigitLower) || offer.Files is not { Length: > 0 and <= MaxFiles }
-            || offer.Files.Any(f => f is null || string.IsNullOrEmpty(f.Path) || f.Path.Length > 4000 || f.Size is < 0 or > 1L << 46))
+        if (offer.Id is not { Length: 32 } || !offer.Id.All(char.IsAsciiHexDigitLower) || !Sensible(offer.Files))
         { c.Response.StatusCode = 400; return; }
 
         if (_transfers.TryGetValue(offer.Id, out var known))
@@ -120,7 +122,8 @@ public sealed partial class Engine
         if (!t.Files.SequenceEqual(offer.Files)) { c.Response.StatusCode = 409; return; }
         if (t.State == TransferState.Waiting) { await Decide(c, t); return; }
         // A dead connection may not have noticed yet; stop it before reporting how far we got.
-        t.Current?.Cancel();
+        foreach (var part in t.Parts)
+            try { part.Current?.Cancel(); } catch (ObjectDisposedException) { /* It just ended. */ }
         await t.Gate.WaitAsync(c.RequestAborted);
         long[] offsets;
         try { offsets = t.Offsets(); }
@@ -141,7 +144,7 @@ public sealed partial class Engine
     }
 
     /// <summary>Reserves names and checks disk space. Returns a message if the files can't be saved.</summary>
-    string? Prepare(Incoming t)
+    internal string? Prepare(Incoming t)
     {
         var save = Settings.SaveFolder;
         try
@@ -174,23 +177,27 @@ public sealed partial class Engine
         catch (Exception e) when (e is ArgumentException or IOException or UnauthorizedAccessException) { return null; }
     }
 
-    async Task HandleFile(HttpContext c, string peerId, string id, int index)
+    /// <summary>Receives the rest of one file. PCs follow it with a checksum; browsers can't, so there only the length is checked.</summary>
+    internal async Task HandleFile(HttpContext c, string peerId, string id, int index, bool hashed = true)
     {
-        if (!_transfers.TryGetValue(id, out var found) || found is not Incoming t || t.PeerId != peerId || index < 0 || index >= t.Parts.Length)
+        if (!_transfers.TryGetValue(id, out var found) || found is not Incoming t || t.PeerId != peerId || t.FromPhone == hashed || index < 0 || index >= t.Parts.Length)
         { c.Response.StatusCode = 404; return; }
         c.Features.Get<IHttpMaxRequestBodySizeFeature>()!.MaxRequestBodySize = null;
 
+        var (part, size) = (t.Parts[index], t.Files[index].Size);
         await t.Gate.WaitAsync(c.RequestAborted);
+        var mine = Interlocked.CompareExchange(ref part.Busy, 1, 0) == 0;
         try
         {
             if (t.Finished) { c.Response.StatusCode = 410; return; }
-            var (part, size) = (t.Parts[index], t.Files[index].Size);
+            if (!mine) { c.Response.StatusCode = 409; return; }
+            if (t.FromPhone) (t.State, t.Touched) = (TransferState.Active, Environment.TickCount64);
             if (part.Complete || !long.TryParse(c.Request.Query["offset"], out var offset) || offset != part.Received
-                || c.Request.ContentLength != size - offset + HashSize)
+                || c.Request.ContentLength != size - offset + (hashed ? HashSize : 0))
             { c.Response.StatusCode = 409; return; }
 
             using var alive = CancellationTokenSource.CreateLinkedTokenSource(c.RequestAborted, t.Cts.Token);
-            t.Current = alive;
+            part.Current = alive;
             var partial = Path.Combine(t.PartialFolder, index.ToString());
             try
             {
@@ -204,15 +211,16 @@ public sealed partial class Engine
                         await c.Request.Body.ReadExactlyAsync(buffer.AsMemory(0, n), alive.Token);
                         // Not cancellable: what was hashed must match what was written, or a resume would be wrong.
                         await WriteDisk(output, buffer.AsMemory(0, n));
-                        part.Hash.AppendData(buffer, 0, n);
+                        if (hashed) part.Hash.AppendData(buffer, 0, n);
                         part.Received += n;
                         Interlocked.Add(ref t.DoneBytes, n);
+                        t.Touched = Environment.TickCount64;
                     }
                 }
                 alive.CancelAfter(Stall);
-                var expected = new byte[HashSize];
+                var expected = new byte[hashed ? HashSize : 0];
                 await c.Request.Body.ReadExactlyAsync(expected, alive.Token);
-                if (!CryptographicOperations.FixedTimeEquals(expected, part.Hash.GetHashAndReset()))
+                if (hashed && !CryptographicOperations.FixedTimeEquals(expected, part.Hash.GetHashAndReset()))
                 {
                     Interlocked.Add(ref t.DoneBytes, -size);
                     part.Received = 0;
@@ -233,7 +241,7 @@ public sealed partial class Engine
             catch (Exception e) when (e is IOException or OperationCanceledException)
             {
                 // The finished hash can't be continued, so a break during the final 32 bytes restarts this file.
-                if (part.Received == size && !part.Complete)
+                if (hashed && part.Received == size && !part.Complete)
                 {
                     Interlocked.Add(ref t.DoneBytes, -size);
                     part.Received = 0;
@@ -242,9 +250,13 @@ public sealed partial class Engine
                 if (!t.Finished) t.State = TransferState.Retrying;
                 throw;
             }
-            finally { t.Current = null; }
+            finally { part.Current = null; }
         }
-        finally { t.Gate.Release(); }
+        finally
+        {
+            if (mine) Volatile.Write(ref part.Busy, 0);
+            t.Gate.Release();
+        }
     }
 
     sealed class DiskException(Exception inner) : Exception(inner.Message, inner);
@@ -275,9 +287,14 @@ public sealed partial class Engine
             if (segments.Length > 1) segments[0] = t.Roots[segments[0]];
             var target = Path.Combine([t.Folder!, .. segments]);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            target = Names.Unique(target);
-            File.Move(partial, target, overwrite: false);
+            lock (_saving) // Two files arriving together may want the same name.
+            {
+                target = Names.Unique(target);
+                File.Move(partial, target, overwrite: false);
+            }
             if (!t.Trusted) MarkFromNetwork(target);
+            // Last, because marking the file changes its date.
+            if (t.Dates?[index] is > 0 and < 32503680000000 and var date) File.SetLastWriteTimeUtc(target, DateTimeOffset.FromUnixTimeMilliseconds(date).UtcDateTime);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new DiskException(e); }
     }
@@ -290,7 +307,7 @@ public sealed partial class Engine
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException) { /* FAT and some network drives can't store it. */ }
     }
 
-    void EndIncoming(Incoming t, TransferState state, string? error)
+    internal void EndIncoming(Incoming t, TransferState state, string? error)
     {
         if (t.Finished) return;
         Finish(t, state, error);
@@ -298,7 +315,7 @@ public sealed partial class Engine
         t.Cts.Cancel();
         _ = Task.Run(async () =>
         {
-            await t.Gate.WaitAsync();
+            for (var i = 0; i < t.Lanes; i++) await t.Gate.WaitAsync();
             try
             {
                 DeleteFolder(t.PartialFolder);
@@ -306,7 +323,7 @@ public sealed partial class Engine
                 foreach (var folder in t.Reserved)
                     try { Directory.Delete(folder, recursive: false); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
             }
-            finally { t.Gate.Release(); }
+            finally { t.Gate.Release(t.Lanes); }
         });
     }
 

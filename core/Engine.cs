@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Server.Kestrel.Https;
 
 namespace Ferry.Core;
 
-/// <summary>Everything except the window: finding devices, sending, receiving, and the browser link.</summary>
+/// <summary>Everything except the window: finding devices, sending, receiving, and the phone link.</summary>
 public sealed partial class Engine : IAsyncDisposable
 {
     public const int DefaultPort = 48620;
@@ -20,7 +20,7 @@ public sealed partial class Engine : IAsyncDisposable
     readonly string _dataFolder;
     readonly int _preferredPort, _discoveryPort;
     readonly Identity _identity;
-    readonly Lock _lock = new();
+    readonly Lock _lock = new(), _saving = new();
     readonly ConcurrentDictionary<string, Peer> _peers = new();
     readonly ConcurrentDictionary<string, Transfer> _transfers = new();
     readonly List<StagedItem> _staged = [];
@@ -58,10 +58,11 @@ public sealed partial class Engine : IAsyncDisposable
         Port = PortOf(_server);
         _discovery.Start();
         _ = Task.Run(KeepAddressesAlive);
+        if (Settings.PhoneLink) await _share.StartAsync();
     }
 
     /// <summary>Starts a web server on the preferred port, or any free one if that is taken.</summary>
-    internal async Task<WebApplication> Listen(int port, RequestDelegate handler, bool secure)
+    internal async Task<WebApplication> Listen(int port, RequestDelegate handler, bool secure, bool anyone = false)
     {
         for (; ; port = 0)
         {
@@ -72,6 +73,7 @@ public sealed partial class Engine : IAsyncDisposable
                 // Large files on slow links are normal here; stalls are handled by our own read timeout.
                 k.Limits.MinRequestBodyDataRate = null;
                 k.Limits.MinResponseDataRate = null;
+                k.Limits.MaxResponseBufferSize = 2 << 20;
                 k.Listen(IPAddress.Any, port, listen =>
                 {
                     listen.Protocols = HttpProtocols.Http1;
@@ -79,7 +81,7 @@ public sealed partial class Engine : IAsyncDisposable
                     {
                         ServerCertificate = _identity.Certificate,
                         SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13,
-                        ClientCertificateMode = ClientCertificateMode.RequireCertificate,
+                        ClientCertificateMode = anyone ? ClientCertificateMode.NoCertificate : ClientCertificateMode.RequireCertificate,
                         // Certificates are self-made. The fingerprint is the identity, so there is no chain to check.
                         ClientCertificateValidation = (_, _, _) => true,
                     });
@@ -165,6 +167,14 @@ public sealed partial class Engine : IAsyncDisposable
         }
     }
 
+    /// <summary>Takes a PC or phone off the list. A PC that is still in use shows up again, but is no longer trusted.</summary>
+    public void RemoveDevice(string id)
+    {
+        if (Phones().Any(p => p.Id == id)) { RemovePhone(id); return; }
+        _peers.TryRemove(id, out _);
+        SetTrusted(id, false);
+    }
+
     bool IsTrusted(string id) { lock (_lock) return Settings.Trusted.ContainsKey(id); }
 
     public void UpdateSettings(Action<Settings> change)
@@ -236,11 +246,8 @@ public sealed partial class Engine : IAsyncDisposable
     {
         var paths = Staged().Select(s => s.Path).ToList();
         foreach (var id in peerIds.Distinct()) Send(id, paths);
-        if (!_share.Running) Unstage(null);
+        Unstage(null);
     }
-
-    public Task StartShareAsync() => _share.StartAsync();
-    public Task StopShareAsync() => _share.StopAsync();
 
     // ---- Transfers ----
 
@@ -302,6 +309,9 @@ public sealed partial class Engine : IAsyncDisposable
 
     sealed record RouteView(string Kind, long Speed, bool Tested, string Address, bool Works);
 
+    /// <summary>Phone is "usb", "wifi" (its browser) or "app" (the Ferry app), or null for a PC. Shared changes when a phone lets this PC view other files; 0 means none.</summary>
+    sealed record DeviceView(string Id, string Name, bool Online, List<RouteView> Routes, bool Trusted, string Code, string? Phone = null, int Shared = 0, int Waiting = 0);
+
     public object Snapshot()
     {
         var local = Network.Local();
@@ -310,16 +320,8 @@ public sealed partial class Engine : IAsyncDisposable
         string[] saved; lock (_lock) saved = [.. s.Addresses];
 
         var online = _peers.Values.Select(p => (Peer: p, Routes: p.Routes(local, Preferred))).Where(p => p.Routes.Count > 0).ToList();
-        var devices = online.Select(p => new
-        {
-            p.Peer.Id, p.Peer.Name, Online = true, Routes = p.Routes.Select(r => new RouteView(r.Kind, r.Speed, r.Tested, r.End.Address.ToString(), p.Peer.Works(r)))
-                .DistinctBy(r => (r.Kind, r.Works)).ToList(),
-            Trusted = trusted.Any(t => t.Id == p.Peer.Id),
-            Code = Identity.PairCode(Id, p.Peer.Id),
-        }).Concat(trusted.Where(t => online.All(p => p.Peer.Id != t.Id)).Select(t => new
-        {
-            t.Id, t.Name, Online = false, Routes = new List<RouteView>(), Trusted = true, Code = Identity.PairCode(Id, t.Id),
-        })).OrderByDescending(d => d.Online).ThenBy(d => d.Name).ThenBy(d => d.Id).ToList();
+        var devices = online.Select(p => new DeviceView(p.Peer.Id, p.Peer.Name, true, p.Routes.Select(r => new RouteView(r.Kind, r.Speed, r.Tested, r.End.Address.ToString(), p.Peer.Works(r)))
+                .DistinctBy(r => (r.Kind, r.Works)).ToList(), trusted.Any(t => t.Id == p.Peer.Id), Identity.PairCode(Id, p.Peer.Id))).Concat(trusted.Where(t => online.All(p => p.Peer.Id != t.Id)).Select(t => new DeviceView(t.Id, t.Name, false, [], true, Identity.PairCode(Id, t.Id)))).OrderByDescending(d => d.Online).ThenBy(d => d.Name).ThenBy(d => d.Id).ToList();
 
         var all = _transfers.Values.ToList();
         return new
@@ -334,7 +336,7 @@ public sealed partial class Engine : IAsyncDisposable
                 Devices = devices.Count(d => d.Routes.Any(r => r.Kind == w.g.Key && r.Works)),
                 Blocked = CableBlocked && w.g.Any(l => Network.IsCableAddress(l.Address)),
             }).OrderByDescending(w => w.Speed),
-            Devices = devices,
+            Devices = devices.Concat(PhoneDevices()),
             Saved = saved,
             Staged = Staged().Select(i => new { i.Id, i.Name, i.IsFolder, Count = i.Files.Count, i.Size }),
             Requests = all.OfType<Incoming>().Where(t => t.State == TransferState.Waiting).OrderBy(t => t.At)
@@ -342,7 +344,7 @@ public sealed partial class Engine : IAsyncDisposable
             Transfers = all.Where(t => t is not Incoming { State: TransferState.Waiting })
                 .OrderBy(t => t.Finished).ThenByDescending(t => t.At).Take(60).Select(t => new
                 {
-                    t.Id, t.PeerId, t.PeerName, t.Incoming, t.Title, t.FileCount, t.Total, Done = Interlocked.Read(ref t.DoneBytes),
+                    t.Id, t.PeerId, t.PeerName, t.Incoming, t.Title, t.FileCount, t.Total, Done = Math.Min(t.Total, Interlocked.Read(ref t.DoneBytes)),
                     State = t.State.ToString(), t.Error, t.Via, Speed = t.Speed(), t.Finished, At = t.At.ToUnixTimeMilliseconds(),
                     t.ItemCount, Items = !t.Finished || Watched.Contains(t.Id) ? t.ListItems(200) : null,
                     Files = Watched.Contains(t.Id) && t.FileCount > 1 ? t.ListFiles(60) : null,

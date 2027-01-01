@@ -1,48 +1,164 @@
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ferry</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6'/%3E%3Cpath d='M5 9h13l-3-3M19 15H6l3 3' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#e6e7ea;--tile:#fff;--ink:#0b0c0e;--soft:#62666e;--line:#dfe1e5;--inv:#0b0c0e;--inv-ink:#fff;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#050506;--tile:#141518;--ink:#f4f5f6;--soft:#969ba3;--line:#292b30;--inv:#f4f5f6;--inv-ink:#0b0c0e;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;padding:16px}
-main{max-width:760px;margin:auto;display:grid;gap:12px}
-section{background:var(--tile);border-radius:24px;padding:22px}
-.inv{background:var(--inv);color:var(--inv-ink)}
-h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:600;letter-spacing:-.02em;overflow-wrap:anywhere}
-h2{font-size:16px;margin:0;font-weight:600}
-p{margin:0;color:var(--soft)} .inv p{color:inherit;opacity:.75}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
-a,button,.pick{font:inherit;font-weight:600;color:inherit}
-.btn{display:inline-block;border:0;border-radius:99px;padding:10px 18px;background:var(--ink);color:var(--tile);text-decoration:none;cursor:pointer}
-.inv .btn{background:var(--inv-ink);color:var(--inv);margin-top:18px}
-ul{list-style:none;margin:0;padding:0}
-li{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
-li span:first-child{overflow-wrap:anywhere;min-width:0} li small{color:var(--soft);white-space:nowrap;font-size:13px}
-li a{text-decoration:underline;text-underline-offset:3px;font-weight:500}
-input{position:absolute;opacity:0;width:1px;height:1px} input:focus-visible+.btn,a:focus-visible{outline:3px solid #7d8896;outline-offset:3px}
+:root{--bg:#e6e7ea;--tile:#fff;--raise:#f0f1f3;--ink:#0b0c0e;--soft:#62666e;--line:#e1e3e6;--inv:#0b0c0e;--inv-ink:#fff;--inv-soft:#a5a9b1;--inv-raise:#24262b;--bad:#b3261e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#050506;--tile:#141518;--raise:#202226;--ink:#f4f5f6;--soft:#979ca5;--line:#2a2c31;--inv:#f4f5f6;--inv-ink:#0b0c0e;--inv-soft:#565a62;--inv-raise:#e2e4e7;--bad:#ff8a80;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,"Segoe UI",sans-serif;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:auto;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+section{background:var(--tile);border-radius:26px;padding:18px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid #7d8896;outline-offset:2px}
+h1{font-size:30px;line-height:1.1;margin:0;font-weight:600;letter-spacing:-.025em;overflow-wrap:anywhere}
+h2{font-size:17px;margin:0;font-weight:600;overflow-wrap:anywhere}
+p{margin:0;color:var(--soft)}
+svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;display:block}
+.inv{background:var(--inv);color:var(--inv-ink);padding:22px} .inv p{color:var(--inv-soft);margin-top:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}
+.btn{border-radius:99px;padding:13px 18px;font-weight:600;background:var(--raise);text-align:center;white-space:nowrap}
+.solid{background:var(--ink);color:var(--tile)} .inv .btn{background:var(--inv-raise)} .inv .solid{background:var(--inv-ink);color:var(--inv)}
+.head{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:44px} .head h2{flex:1;min-width:0}
+.small{font-size:14px;font-weight:600;padding:8px 14px;border-radius:99px;background:var(--raise);white-space:nowrap}
+.round{width:40px;height:40px;border-radius:50%;background:var(--raise);display:grid;place-items:center;flex:none}
+.item{display:flex;align-items:center;border-top:1px solid var(--line)} .list>.item:first-child{border-top:0}
+.open{flex:1;min-width:0;display:flex;gap:13px;align-items:center;padding:10px 0;min-height:60px} .open svg{color:var(--soft)}
+.name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.3;font-weight:500}
+.sub{display:block;font-size:13.5px;color:var(--soft);font-variant-numeric:tabular-nums} .bad{color:var(--bad)}
+.move{padding:12px 0;border-top:1px solid var(--line)} #moves .move:first-child{border-top:0} .move .top{display:flex;gap:12px;align-items:center} .move .top>span{flex:1;min-width:0}
+.bar{height:4px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px} .bar i{display:block;height:100%;border-radius:9px;background:var(--ink);transform-origin:left;transition:transform .3s linear}
+.one{margin-top:16px} a.btn{color:inherit;text-decoration:none} section:not(.inv)>p{margin-top:6px} section>p.bad{color:var(--bad)} .btn{white-space:normal} .item>.small{flex:none} input[type=file]{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <main>
-<section class="inv"><h1 id="name">Connecting…</h1><p>Send files to this PC, or download the ones it's sharing.</p>
-<input type="file" id="pick" multiple><label class="btn" for="pick">Choose files to send</label></section>
-<section id="sent" hidden><h2>Sending</h2><ul id="up" aria-live="polite"></ul></section>
-<section><header><h2>Shared with you</h2><a class="btn" id="all" href="/__CODE__/all.zip" hidden>Download all</a></header><ul id="list"></ul><p id="none">Nothing is shared yet. Files appear here when they're added on the PC.</p></section>
+<section class="inv"><h1 id="pc"></h1><p id="how" role="status"></p>
+<div class="pair"><button class="btn solid" id="sendFiles">Send files</button><button class="btn" id="sendFolder">Send a folder</button></div>
+<input type="file" id="files" multiple><input type="file" id="folder" webkitdirectory></section>
+<section><h2 id="viewTitle"></h2><p id="viewText"></p>
+<div class="pair" id="viewPick"><button class="btn" id="viewFolder">Choose a folder</button><button class="btn" id="viewFiles">Choose photos</button></div>
+<div class="pair one" id="viewStop" hidden><button class="btn" id="viewMore">Add a folder</button><button class="btn" id="unshare">Stop sharing</button></div>
+<input type="file" id="shareFolder" webkitdirectory><input type="file" id="shareFiles" multiple></section>
+<section id="appBox" hidden><h2>View every folder, also with the screen off</h2><p>Install the Ferry app on this phone. It shows all folders to the PC, including Download, and stays connected in your pocket.</p>
+<div class="pair one"><a class="btn" id="appGet" download>1. Install the app</a><button class="btn" id="appOpen">2. Connect the app</button></div><p id="appSay" role="status" hidden></p></section>
+<section id="readyBox" hidden><div class="head"><h2 id="fromPc"></h2><button class="small" id="readyAll">Download all</button></div><div class="list" id="ready"></div></section>
+<section id="movesBox" hidden><div class="head"><h2>Transfers</h2></div><div id="moves"></div></section>
 </main>
 <script>
-const base="/__CODE__/",$=i=>document.getElementById(i);
-const size=n=>{const u=["B","KB","MB","GB","TB"];let i=0;while(n>=1000&&i<4){n/=1000;i++}return(i&&n<100?n.toFixed(1):Math.round(n))+" "+u[i]};
-function row(left,right){const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("small");a.append(left);b.textContent=right;li.append(a,b);return[li,b]}
-let last="";
-async function load(){try{const r=await fetch(base+"list");if(!r.ok)throw 0;const t=await r.text();if(t!==last){last=t;const d=JSON.parse(t);$("name").textContent=d.name;
-$("list").replaceChildren(...d.files.slice(0,2000).map(f=>{const a=document.createElement("a");a.href=base+"f/"+f.id;a.textContent=f.name;return row(a,size(f.size))[0]}));
-$("none").hidden=d.files.length>0;$("all").hidden=d.files.length<2}}catch{last="";$("name").textContent="Link is no longer active"}}
-load();setInterval(load,4000);
-let queue=Promise.resolve();
-$("pick").onchange=e=>{for(const f of e.target.files){$("sent").hidden=false;const[li,b]=row(f.name,"Waiting");$("up").append(li);
-queue=queue.then(()=>new Promise(done=>{const x=new XMLHttpRequest();x.open("PUT",base+"up?name="+encodeURIComponent(f.name));
-x.upload.onprogress=p=>b.textContent=Math.floor(p.loaded/p.total*100||0)+"%";
-x.onloadend=()=>{b.textContent=x.status===200?"Sent":x.status===507?"The PC is out of space":"Didn't send. Try again";done()};x.send(f)}))}e.target.value=""};
+const D=/*DATA*/null,$=i=>document.getElementById(i),key="/"+D.token+"/";
+// The scanned code works once. This is the address that keeps working.
+if(location.pathname!==key)history.replaceState(null,"",key);
+let S=D.state,base=location.origin+key;
+const shapes={file:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>',folder:'<path d="M3 19V5h6l2 3h10v11z"/>',image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 18l6-6 4 4 2-2 4 4"/>',video:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',music:'<path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',drive:'<rect x="3" y="7" width="18" height="10" rx="3"/><path d="M7 12h.01M11 12h6"/>',tick:'<path d="M5 12l5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const svg=n=>{const t=document.createElement("template");t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+shapes[n]+"</svg>";return t.content.firstChild};
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const kind=i=>i.folder?"folder":/\.(jpe?g|png|gif|webp|heic|bmp|tiff?|dng|cr\d|nef|arw|svg)$/i.test(i.name)?"image":/\.(mp4|mov|mkv|avi|webm|m4v|wmv)$/i.test(i.name)?"video":/\.(mp3|wav|flac|m4a|aac|ogg|wma)$/i.test(i.name)?"music":"file";
+const size=n=>{const u=["B","KB","MB","GB","TB"];let i=0;while(n>=999.5&&i<4){n/=1000;i++}return(i&&n<99.95?n.toFixed(1):Math.round(n))+" "+u[i]};
+const plural=(n,w)=>n.toLocaleString()+" "+w+(n===1?"":"s");
+const ask=async(path,body,ms=8000)=>{const stop=new AbortController,t=setTimeout(()=>stop.abort(),ms);
+  try{const r=await fetch(base+path,body===undefined?{signal:stop.signal}:{method:"POST",body:JSON.stringify(body),headers:{"content-type":"application/json"},signal:stop.signal});if(!r.ok)throw Object.assign(Error(r.status),{status:r.status});return r.status===200&&r.headers.get("content-type")?.includes("json")?await r.json():null}finally{clearTimeout(t)}};
+
+// ---- Files the PC sent to this phone ----
+const follow=url=>{const a=el("a");a.href=url;a.download="";document.body.append(a);a.click();a.remove();setTimeout(poll,500)},wait=ms=>new Promise(r=>setTimeout(r,ms));
+function row(i){const r=el("div","item"),t=el("span","open"),n=el("span"),b=el("button","small",i.taken?"Download again":"Download");n.style.minWidth=0;
+  n.append(el("span","name",i.name),el("span","sub",(i.folder?plural(i.count,"file")+", "+size(i.size)+" (zip)":size(i.size))+(i.taken?". Downloaded":"")));t.append(svg(kind(i)),n);
+  b.ariaLabel=b.textContent+" "+i.name;b.onclick=()=>follow(base+"get/"+i.id+"/"+encodeURIComponent(i.name+(i.folder?".zip":"")));r.append(t,b);return r}
+$("readyAll").onclick=()=>follow(base+"all/Ferry%20files.zip");
+
+// ---- Files this phone lets the PC view. Only names and sizes go over, until someone copies a file on the PC. ----
+const batches=new Map;let sharing=0,sharedFrom=[],problem="";
+const openPick=id=>()=>$(id).click();$("viewFolder").onclick=$("viewMore").onclick=openPick("shareFolder");$("viewFiles").onclick=openPick("shareFiles");
+for(const id of["shareFolder","shareFiles"])$(id).onchange=async e=>{const f=[...e.target.files].filter(f=>f.name);e.target.value="";problem="";
+  if(!f.length){problem="There were no files in that folder.";return drawView()}
+  $("viewText").textContent="Showing "+plural(f.length,"file")+" to the PC…";
+  try{const{batch}=await ask("share",f.map(f=>({path:f.webkitRelativePath||f.name,size:f.size,changed:f.lastModified})),60000);batches.set(batch,f);sharing+=f.length;
+    for(const n of new Set(f.map(f=>f.webkitRelativePath?f.webkitRelativePath.split("/")[0]:"chosen photos and files")))if(!sharedFrom.includes(n))sharedFrom.push(n)}
+  catch{problem="The PC didn't answer. Try again."}drawView()};
+$("unshare").onclick=()=>{ask("unshare",{}).catch(()=>{});batches.clear();sharing=0;sharedFrom=[];drawView()};
+function drawView(){$("viewTitle").textContent=sharing?S.deviceName+" can view your files":"Let "+S.deviceName+" view your files";
+  $("viewText").textContent=problem||(sharing?plural(sharing,"file")+" from "+sharedFrom.join(", ")+". Keep this page open and the screen on while you copy them on the PC.":"Choose a folder, then copy what you need on the PC. Your browser may call this an upload, but nothing is copied until you pick it there.");
+  $("viewText").className=problem?"bad":"";$("viewPick").hidden=!!sharing;$("viewStop").hidden=!sharing}
+const started=new Set;
+async function serve(id){if(started.has(id))return;started.add(id);
+  try{const want=await ask("want/"+id,undefined,30000),list=want.map(([b,i])=>batches.get(b)?.[i]);
+    if(list.some(f=>!f)){ask("stop/"+id,{}).catch(()=>{});return}
+    send(list.map(f=>({file:f,path:f.webkitRelativePath||f.name})),id)}
+  catch(e){if(!e.status)started.delete(id)}}
+
+// ---- The Android app. The code for it works once. ----
+$("appBox").hidden=!(S.app&&/Android/.test(navigator.userAgent));$("appGet").href=base+"Ferry.apk";
+$("appGet").onclick=()=>{$("appSay").textContent="Open the downloaded file to install it. If Android asks, allow your browser to install apps. Then come back here and tap 2.";$("appSay").hidden=false};
+$("appOpen").onclick=async()=>{try{const a=await ask("app",{});$("appSay").textContent="If nothing opened, install the app first.";$("appSay").hidden=false;
+  location.href=`intent://connect?a=${location.hostname}&p=${a.port}&c=${a.code}&k=${a.key}#Intent;scheme=ferry;end`}catch{$("appSay").textContent="The PC didn't answer. Try again.";$("appSay").hidden=false}};
+
+// ---- Sending files. Several at a time, and each carries on where it stopped if the connection drops. ----
+const mine=new Map;
+$("sendFiles").onclick=()=>$("files").click();$("sendFolder").onclick=()=>$("folder").click();
+for(const id of["files","folder"])$(id).onchange=e=>{const f=[...e.target.files].map(f=>({file:f,path:f.webkitRelativePath||f.name}));e.target.value="";send(f)};
+async function send(list,server){
+  if(!list.length)return;
+  const total=list.reduce((n,f)=>n+f.file.size,0),top=[...new Set(list.map(f=>f.path.split("/")[0]))];
+  const t={id:"new"+Math.random(),title:S.moves.find(m=>m.id===server)?.title||top[0]+(top.length>1?" and "+(top.length-1)+" more":""),toPc:true,total,state:"Waiting",at:list.map(()=>0),live:new Set};mine.set(t.id,t);drawMoves();
+  const end=(state,error)=>{if(t.over)return;t.over=true;t.state=state;t.error=error;for(const x of t.live)x.abort();drawMoves();setTimeout(()=>{mine.delete(t.id);drawMoves()},state==="Done"?12000:60000)};t.end=end;
+  let made=server&&{id:server};for(let n=0;!made;n++)try{made=await ask("up",list.map(f=>({path:f.path,size:f.file.size})),60000)}catch(e){if(n===4||e.status)return end("Failed","The PC didn't answer.");await wait(1500)}
+  if(made.error)return end("Failed",made.error);
+  t.server=made.id;if(t.over){ask("stop/"+t.server,{}).catch(()=>{});return}t.state="Active";let next=0;
+  const put=(i,offset)=>new Promise(done=>{const x=new XMLHttpRequest;let quiet;const watch=()=>{clearTimeout(quiet);quiet=setTimeout(()=>x.abort(),25000)};
+    x.open("PUT",`${base}up/${t.server}/${i}?offset=${offset}`);x.upload.onprogress=p=>{t.at[i]=offset+p.loaded;watch()};x.onloadend=()=>{clearTimeout(quiet);t.live.delete(x);done(x.status)};
+    t.live.add(x);watch();const f=list[i].file;x.send(offset?f.slice(offset):f)});
+  const lane=async()=>{while(!t.over&&next<list.length){const i=next++;let offset=0,stuck=0;
+    while(!t.over&&offset>=0){const s=await put(i,offset);if(t.over)return;if(s===200)break;if(s===410||s===404)return end("Cancelled");if(s===507)return end("Failed","The PC couldn't save it. Its disk may be full.");
+      t.state="Retrying";await wait(Math.min(5000,500*2**stuck));
+      try{const r=await ask(`up/${t.server}/${i}`);if(r.offset===offset){if(++stuck>6){ask("stop/"+t.server,{}).catch(()=>{});return end("Failed","Couldn't read "+list[i].path+".")}}else stuck=0;offset=r.offset;t.at[i]=Math.max(0,offset)}
+      catch(e){if(e.status===410||e.status===404)return end("Cancelled")}}
+    t.at[i]=list[i].file.size;if(!t.over)t.state="Active"}};
+  await Promise.all([lane(),lane(),lane(),lane()]);if(!t.over)end("Done");poll();
+}
+function stop(t){if(t.end){t.end("Cancelled");if(t.server)ask("stop/"+t.server,{}).catch(()=>{})}else ask("stop/"+t.id,{}).then(poll,()=>{})}
+// A computer's browser can also drop files and folders anywhere on the page
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("drop",async e=>{e.preventDefault();const out=[],walk=async(n,path)=>{if(n.isFile)out.push({file:await new Promise((y,x)=>n.file(y,x)),path:path+n.name});else{const r=n.createReader();for(let b;(b=await new Promise((y,x)=>r.readEntries(y,x))).length;)for(const c of b)await walk(c,path+n.name+"/")}};
+  for(const n of [...e.dataTransfer.items].map(i=>i.webkitGetAsEntry?.()).filter(Boolean))await walk(n,"");send(out)});
+addEventListener("beforeunload",e=>{if([...mine.values()].some(t=>!t.over))e.preventDefault()});
+
+// ---- What is going on ----
+const speeds=new Map;
+function rate(id,done){const s=speeds.get(id)||[];speeds.set(id,s);const now=performance.now();s.push([now,done]);while(s.length>2&&now-s[0][0]>4000)s.shift();const d=now-s[0][0];return d<500?0:Math.max(0,(done-s[0][1])/d*1000)}
+function drawMoves(){
+  const sent=[...mine.values()].map(t=>({...t,done:t.at.reduce((a,b)=>a+b,0),mine:t})),known=new Set(sent.map(t=>t.server));
+  const all=[...sent,...S.moves.filter(m=>!known.has(m.id))];$("movesBox").hidden=!all.length;
+  const old=new Map([...$("moves").children].map(c=>[c.dataset.id,c]));
+  all.forEach((t,n)=>{let r=old.get(t.id);old.delete(t.id);
+    if(!r){r=el("div","move");r.dataset.id=t.id;const top=el("div","top"),s=el("span"),b=el("button","small","Cancel");s.append(el("span","name"),el("span","sub"));top.append(s,b);const bar=el("div","bar");bar.append(el("i"));r.append(top,bar)}
+    const[a,b]=r.firstChild.children,over=["Done","Failed","Cancelled","Declined"].includes(t.state),v=over?0:rate(t.id,t.done),p=t.total?t.done/t.total:1;
+    a.firstChild.textContent=t.title;const sub=a.lastChild;sub.className="sub"+(t.state==="Failed"?" bad":"");
+    sub.textContent=t.state==="Done"?(t.toPc?"Saved on the PC in "+S.saveFolder:"Sent to this device"):t.state==="Cancelled"?"Cancelled":t.state==="Failed"?t.error||"It didn't finish.":t.state==="Retrying"?"Reconnecting…":
+      [t.toPc?"Sending":"Downloading",Math.floor(p*100)+"%",v?size(v)+"/s":"",v?(x=>x<60?Math.max(1,Math.round(x))+" s left":Math.round(x/60)+" min left")((t.total-t.done)/v):""].filter(Boolean).join(", ");
+    b.hidden=over;b.onclick=()=>stop(t.mine||t);r.lastChild.hidden=over;r.lastChild.firstChild.style.transform=`scaleX(${p})`;if(over)speeds.delete(t.id);
+    if($("moves").children[n]!==r)$("moves").insertBefore(r,$("moves").children[n]||null)});
+  old.forEach(r=>r.remove());
+}
+let readyWas="";
+function drawReady(){const f=JSON.stringify(S.items);if(f===readyWas)return;readyWas=f;$("readyBox").hidden=!S.items.length;$("readyAll").hidden=S.items.length<2;$("ready").replaceChildren(...S.items.map(row))}
+let down=false;
+function paint(){$("pc").textContent=S.deviceName;document.title=S.deviceName+" on Ferry";$("fromPc").textContent="From "+S.deviceName;drawView();
+  if(!down)$("how").textContent="Connected. Files you send are saved in the "+S.saveFolder+" folder on the PC.";drawReady();drawMoves()}
+// The browser is paused when the screen turns off. Its own way to prevent that needs HTTPS, but a playing video does it too.
+const awake=el("video");awake.muted=true;awake.playsInline=true;awake.ariaHidden="true";awake.style.cssText="position:fixed;bottom:0;right:0;width:2px;height:2px;opacity:.01;pointer-events:none";
+function keepAwake(){const want=!!sharing||[...mine.values()].some(t=>!t.over);
+  if(want&&!awake.srcObject){const c=el("canvas"),x=c.getContext("2d");c.width=c.height=16;awake.srcObject=c.captureStream?.(2)||null;awake.draw=setInterval(()=>{x.fillStyle=Date.now()%2?"#000":"#111";x.fillRect(0,0,16,16)},500);document.body.append(awake)}
+  if(!want&&awake.srcObject){awake.pause();awake.srcObject=null;clearInterval(awake.draw);awake.remove()}
+  if(want&&awake.srcObject&&awake.paused&&!document.hidden)awake.play().catch(()=>{})}
+let asking=false;
+async function poll(){if(asking)return;asking=true;
+  try{S=await ask("state",undefined,5000);down=false;paint();S.wanted.forEach(serve)}
+  catch(e){if(e.status===404){location.reload();return}down=true;$("how").textContent="Can't reach the PC. Check that Ferry is open there. Trying again…"}
+  finally{asking=false}}
+paint();setInterval(poll,1000);setInterval(keepAwake,1000);
+setInterval(()=>{if([...mine.values()].some(t=>!t.over))drawMoves()},400);
+document.addEventListener("visibilitychange",poll);
 </script>
 </html>

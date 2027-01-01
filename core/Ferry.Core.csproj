@@ -4,6 +4,8 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="QRCoder" Version="1.6.0" />
     <EmbeddedResource Include="share.html" LogicalName="share.html" />
+    <!-- The Android app, if android\build.ps1 has been run. Phones download it from this PC. -->
+    <EmbeddedResource Include="../android/build/Ferry.apk" LogicalName="Ferry.apk" Condition="Exists('../android/build/Ferry.apk')" />
     <InternalsVisibleTo Include="Ferry.Tests" />
   </ItemGroup>
 </Project>

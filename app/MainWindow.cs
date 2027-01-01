@@ -15,7 +15,8 @@ sealed partial class MainWindow : Form
     readonly System.Windows.Forms.Timer _tick = new() { Interval = 200 };
     string _lastState = "";
     int _requests;
-    bool _ready, _closing, _checkingFirewall;
+    bool _ready, _closing, _checkingFirewall, _findingPhones;
+    long _nextPhoneCheck;
     long _nextFirewallCheck;
     bool _mini;
     Rectangle _fullBounds;
@@ -24,6 +25,7 @@ sealed partial class MainWindow : Form
     public MainWindow(Engine engine, string data, EventWaitHandle show)
     {
         (_engine, _data) = (engine, data);
+        _engine.Cable = new Cable();
         Text = "Ferry";
         using (var icon = typeof(MainWindow).Assembly.GetManifestResourceStream("ferry.ico")!) Icon = new Icon(icon);
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -71,6 +73,7 @@ sealed partial class MainWindow : Form
     {
         if (!_ready || _closing) return;
         CheckFirewall();
+        FindPhones();
         var state = JsonSerializer.SerializeToElement(_engine.Snapshot(), JsonSerializerOptions.Web);
         var json = state.GetRawText();
         if (json == _lastState) return;
@@ -90,6 +93,24 @@ sealed partial class MainWindow : Form
             Network.Local().Any(l => Network.IsCableAddress(l.Address)) && Firewall.BlocksCable(Environment.ProcessPath!));
         _nextFirewallCheck = Environment.TickCount64 + 5000;
         _checkingFirewall = false;
+    }
+
+    /// <summary>Notices phones being plugged in or out.</summary>
+    async void FindPhones()
+    {
+        if (_findingPhones || Environment.TickCount64 < _nextPhoneCheck) return;
+        _findingPhones = true;
+        try { await Task.Run(_engine.FindPlugged); } catch (Exception e) when (e is COMException or IOException or InvalidCastException) { }
+        _nextPhoneCheck = Environment.TickCount64 + 2500;
+        _findingPhones = false;
+    }
+
+    void Post(object message) => _web.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(message, JsonSerializerOptions.Web));
+
+    async Task ListPhone(string id, string path)
+    {
+        try { var items = await Task.Run(() => _engine.ListPhone(id, path)); Post(new { type = "phoneFiles", id, path, items, error = "" }); }
+        catch (IOException e) { Post(new { type = "phoneFiles", id, path, items = Array.Empty<PhoneEntry>(), error = e.Message }); }
     }
 
     void Toast(string text, bool error = false) =>
@@ -148,6 +169,13 @@ sealed partial class MainWindow : Form
                     if (_engine.CableBlocked) Toast("Another Windows Firewall rule is blocking Ferry. Remove it under \"Allow an app through firewall\".", true);
                     else Toast("Allowed on this PC. Do the same on the other PC.");
                     break;
+                case "phoneList": await ListPhone(Get("id"), Get("path")); break;
+                case "phoneCopy":
+                    var (from, chosen) = (Get("id"), m.GetProperty("items").Deserialize<List<PhoneEntry>>(JsonSerializerOptions.Web)!);
+                    try { await Task.Run(() => _engine.CopyFromPhone(from, chosen)); Post(new { type = "phoneCopying", error = "" }); }
+                    catch (IOException e2) { Post(new { type = "phoneCopying", error = e2.Message }); }
+                    break;
+                case "removeDevice": _engine.RemoveDevice(Get("id")); break;
                 case "forget": _engine.ForgetAddress(Get("address")); break;
                 case "trust": _engine.SetTrusted(Get("id"), m.GetProperty("on").GetBoolean()); break;
                 case "rename": var name = Names.Clean(Get("name")); _engine.UpdateSettings(s => s.DeviceName = name); break;
