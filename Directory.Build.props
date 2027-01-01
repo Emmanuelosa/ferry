@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <!-- Intermediate files go to TEMP: this keeps the source tree clean and avoids Windows' 260-character path limit. -->
+    <ArtifactsPath>$([System.IO.Path]::GetTempPath())ferry-build</ArtifactsPath>
+    <!-- Keeps the builder's own folder names out of the app. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/ferry/,$(ArtifactsPath)=/build</PathMap>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Version>0.1.0</Version>
+    <Product>Ferry</Product>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ferry</title>
+<style>
+:root{--bg:#e6e7ea;--tile:#fff;--ink:#0b0c0e;--soft:#62666e;--line:#dfe1e5;--inv:#0b0c0e;--inv-ink:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#050506;--tile:#141518;--ink:#f4f5f6;--soft:#969ba3;--line:#292b30;--inv:#f4f5f6;--inv-ink:#0b0c0e;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;padding:16px}
+main{max-width:760px;margin:auto;display:grid;gap:12px}
+section{background:var(--tile);border-radius:24px;padding:22px}
+.inv{background:var(--inv);color:var(--inv-ink)}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:600;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{font-size:16px;margin:0;font-weight:600}
+p{margin:0;color:var(--soft)} .inv p{color:inherit;opacity:.75}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+a,button,.pick{font:inherit;font-weight:600;color:inherit}
+.btn{display:inline-block;border:0;border-radius:99px;padding:10px 18px;background:var(--ink);color:var(--tile);text-decoration:none;cursor:pointer}
+.inv .btn{background:var(--inv-ink);color:var(--inv);margin-top:18px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+li span:first-child{overflow-wrap:anywhere;min-width:0} li small{color:var(--soft);white-space:nowrap;font-size:13px}
+li a{text-decoration:underline;text-underline-offset:3px;font-weight:500}
+input{position:absolute;opacity:0;width:1px;height:1px} input:focus-visible+.btn,a:focus-visible{outline:3px solid #7d8896;outline-offset:3px}
+</style>
+<main>
+<section class="inv"><h1 id="name">Connecting…</h1><p>Send files to this PC, or download the ones it's sharing.</p>
+<input type="file" id="pick" multiple><label class="btn" for="pick">Choose files to send</label></section>
+<section id="sent" hidden><h2>Sending</h2><ul id="up" aria-live="polite"></ul></section>
+<section><header><h2>Shared with you</h2><a class="btn" id="all" href="/__CODE__/all.zip" hidden>Download all</a></header><ul id="list"></ul><p id="none">Nothing is shared yet. Files appear here when they're added on the PC.</p></section>
+</main>
+<script>
+const base="/__CODE__/",$=i=>document.getElementById(i);
+const size=n=>{const u=["B","KB","MB","GB","TB"];let i=0;while(n>=1000&&i<4){n/=1000;i++}return(i&&n<100?n.toFixed(1):Math.round(n))+" "+u[i]};
+function row(left,right){const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("small");a.append(left);b.textContent=right;li.append(a,b);return[li,b]}
+let last="";
+async function load(){try{const r=await fetch(base+"list");if(!r.ok)throw 0;const t=await r.text();if(t!==last){last=t;const d=JSON.parse(t);$("name").textContent=d.name;
+$("list").replaceChildren(...d.files.slice(0,2000).map(f=>{const a=document.createElement("a");a.href=base+"f/"+f.id;a.textContent=f.name;return row(a,size(f.size))[0]}));
+$("none").hidden=d.files.length>0;$("all").hidden=d.files.length<2}}catch{last="";$("name").textContent="Link is no longer active"}}
+load();setInterval(load,4000);
+let queue=Promise.resolve();
+$("pick").onchange=e=>{for(const f of e.target.files){$("sent").hidden=false;const[li,b]=row(f.name,"Waiting");$("up").append(li);
+queue=queue.then(()=>new Promise(done=>{const x=new XMLHttpRequest();x.open("PUT",base+"up?name="+encodeURIComponent(f.name));
+x.upload.onprogress=p=>b.textContent=Math.floor(p.loaded/p.total*100||0)+"%";
+x.onloadend=()=>{b.textContent=x.status===200?"Sent":x.status===507?"The PC is out of space":"Didn't send. Try again";done()};x.send(f)}))}e.target.value=""};
+</script>
+</html>
