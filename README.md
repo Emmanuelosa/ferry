@@ -2,11 +2,17 @@
 
 Sends files and folders directly between Windows PCs. No account, cloud or server.
 
+![Ferry sending files to one PC while receiving from it](docs/main.png)
+
 ## Get started
 
 1. Download `Ferry.exe` from [Releases](https://github.com/Emmanuelosa/ferry/releases/latest). It is the whole app, so there is nothing to install.
 2. Open it on each PC. If Windows Firewall asks, allow access; otherwise other PCs can't reach it.
 3. Drop files on a device to send them.
+
+The info button at the top opens a picture guide to everything Ferry does.
+
+<img src="docs/guide.png" alt="The built-in guide, showing how to send files in three steps" width="720">
 
 Ferry runs on 64-bit Windows 10 and 11 and needs the WebView2 Runtime, which Windows 11 includes. It is self-signed for now, so Windows may warn about an unknown publisher the first time.
 
@@ -30,7 +36,11 @@ Click a connection under **Available now** to use it first instead; the others s
 
 Transfers are grouped into sending, receiving and finished. **Show files** lists the files and folders that were sent, and **Show every file** also looks inside the folders.
 
+<img src="docs/send.png" alt="The light theme, with files ready to send to a chosen PC" width="720">
+
 ## Mini mode
+
+<img src="docs/mini.png" alt="Mini mode, listing what is being sent and received" width="300">
 
 The small window icon at the top turns Ferry into a widget in the top-right corner that stays above other apps. Drop files on a device to send them at once, or click a device to choose files. Requests can be accepted there too. While a device is busy, click its arrow to see the files and folders being sent and received.
 
